@@ -83,15 +83,31 @@ const ViewETR = async (session, notrav) =>{
 
       // Check status of a Ticket
       if(statusArr.some((newitem) => (
-        newitem.legs === 1 && newitem.status === 'OPEN'
+        newitem.legs === 1 && newitem.status === 'OPEN'   // a ticket with 1 leg and has not been flown
       )) === true){
         statusPoint = 0
       } else if(statusArr.some((newitem) => (
-        newitem.legs === 1 && newitem.status === 'USED'
+        newitem.legs === 2 && newitem.status === 'OPEN'   // a ticket with 1 leg and has not been flown
+      )) === true){
+        statusPoint = 0
+      } else if(statusArr.some((newitem) => (
+        newitem.legs === 3 && newitem.status === 'OPEN'   // a ticket with 1 leg and has not been flown
+      )) === true){
+        statusPoint = 0
+      } else if(statusArr.some((newitem) => (
+        newitem.legs === 2 && newitem.status === 'USED'
       )) === true){
         statusPoint = 1
       } else if(statusArr.some((newitem) => (
-        (newitem.legs === 1 && newitem.status === 'VOID') || (newitem.legs === 1 && newitem.status === 'EXCHANGE') || (newitem.legs === 1 && newitem.status === 'REFUND')
+        newitem.legs === 2 && newitem.status === 'USED'
+      )) === true){
+        statusPoint = 1
+      }else if(statusArr.some((newitem) => (
+        newitem.legs === 2 && newitem.status === 'USED'
+      )) === true){
+        statusPoint = 1
+      } else if(statusArr.some((newitem) => (
+        (newitem.legs >= 1 && newitem.status >= 'VOID') || (newitem.legs >= 1 && newitem.status >= 'EXCHANGE') || (newitem.legs >= 1 && newitem.status >= 'REFUND')
       )) === true){
         statusPoint = 2
       }

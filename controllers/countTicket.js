@@ -31,7 +31,7 @@ const CountTicket = async (session) =>{
 
   })
   .catch(function (error) {
-    console.log("$ERROR$");
+    // console.log("$ERROR$");
   });
 
   return ticketCount

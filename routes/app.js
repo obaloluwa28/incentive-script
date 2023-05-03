@@ -11,6 +11,7 @@ const ignore = require("../controllers/ignore")
 const queuejump = require("../controllers/queueJump")
 const FetchToken = require("../controllers/fetchtoken.js")
 const Dateformat = require("../utils/dateFormat.js")
+const deleteQueue = require("../controllers/deleteQueue")
  
 const router = express.Router();
 router.use(cors())
@@ -52,15 +53,14 @@ router.post("/sessioncreate", async (req, res) => {
     **/
     if(!sessionStatus || dateDifference >= 2){
         // Create Sabre Session  
-        session = await createsession.CreateSession(req.body)
+        session = await createsession.CreateSession()
         let resObj = await FetchToken.UpdateRecord(EPR, session)
         console.log(resObj)
-        console.log('New Token')
+        // console.log('New Token')
     }else{
         //Token is still valid, so fetch it
         let resObj = await FetchToken.fetchRecord(EPR)
         session = JSON.parse(JSON.stringify(resObj.sessionrecord))[0].token
-        console.log('Old Token')
     }
 
     for(let i = 0; i < req.body.length; i++){
@@ -73,53 +73,36 @@ router.post("/sessioncreate", async (req, res) => {
         for(let j = 0; j < req.body[i].remark.length; j++){
             let remark = req.body[i].remark[j]
             await ignore.Ignore(session)
-            // console.log(emulate)
 
             // Search for PNR on PCC where Remark equals Remark and Booking has been Ticketed
             if(emulate === true && ignoredState === true){
                 filters = await filterpcc.FilterPCC(session, pcc, remark)
-                // console.log(`my own ${filters}`)
                 if(filters === true){
                     qjump = await queuejump.QueueJump(session, queue)
                     if(qjump === true){
                         pnrlists = await listpnr.ListallPNR(session, queue)
-
+                        console.log(pnrlists)
                         // If the PNR Array contains at least a PNR
                         if(pnrlists.length > 0){
-                            requestHandler = await requesthandler.reqHandler(session, remark, pnrlists)
+                            requestHandler = await requesthandler.reqHandler(session, pnrlists)
                         }
                     }
                 }else{
-                    console.log('Could Not Perform Filter')
+                    // console.log('Could Not Perform Filter')
                 }
             } else{
-                console.log('Error Occured while emulating')
+                // console.log('Error Occured while emulating')
             }
         }
         res.send({status: 200, message: 'request successful', response: {session, requestHandler} })
     }
+
+    // Ignore
+    await ignore.Ignore(session)
+    
+    // Delete The Queue
+    let deleteResponse = await deleteQueue.DeleteQueue(session, queue)
+    console.log(deleteResponse)
 });
-
-
-// Entry Point Into the system
-router.post("/flownticket", async (req, res) => {
-    let {remark} = req.body
-
-    // Create Sabre Session
-    let session = await createsession.CreateSession(req.body)
-
-    /***** 
-        Loop into the PNRList for to extract each PNR, perform a Retrive
-        PNR command on them, OPEN a WETR*2 on each of the PNR, extract the 
-        content of the PNR ETR in form of an object, pad the object in an LIST
-        and run through the PNRList until List is exhausted 
-    *****/ 
-   
-    let requestHandler = await requesthandler.reqHandler(session, remark, req.body.pnr)
-
-    res.send({status: 200, message: 'request successful', response: {session, requestHandler} })
-});
-
-// router.post("/sessioncreate", CreateSession);
  
 module.exports = router;

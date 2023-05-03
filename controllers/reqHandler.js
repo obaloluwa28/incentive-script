@@ -2,10 +2,8 @@ const viewetr = require("../controllers/openETR");
 const retrivepnr = require("../controllers/retrivePNR")
 const counticket = require("../controllers/countTicket")
 
-const reqHandler = async (session, remark, pnrlists) =>{
+const reqHandler = async (session, pnrlists) =>{
   const electronicTickRec = []
-  let count = 0
-  console.log(pnrlists)
   let pnrObj = {
     PNR: "",
     ticketCount: ''
@@ -35,11 +33,11 @@ const reqHandler = async (session, remark, pnrlists) =>{
             electronicTickRec.push(etrResponse)
           }
         }
-      }else(
-        console.log('Not Ticketed Yet')
-      )
+      }else{
+        // console.log('Not Ticketed Yet')
+      }
     }else{
-      console.log('Could not retrive PNR')
+      // console.log('Could not retrive PNR')
     }
   }
 

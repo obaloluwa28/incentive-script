@@ -18,7 +18,7 @@ module.exports.fetchRecord = async(EPR) => {
       }
       
   } catch (error) {
-      console.log(error);
+      // console.log(error);
   }
 }
 
@@ -35,7 +35,7 @@ module.exports.UpdateRecord = async (EPR, session) => {
     updatedAt: new Date()
   };
 
-  console.log(updatedrecord)
+  // console.log(updatedrecord)
 
   Token.update(updatedrecord, {
     where: { epr: EPR }
@@ -54,6 +54,6 @@ module.exports.UpdateRecord = async (EPR, session) => {
       }
   })
   .catch(err => {
-    console.log("Error updating Token")
+    // console.log("Error updating Token")
   });
 }

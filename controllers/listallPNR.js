@@ -39,7 +39,7 @@ const ListallPNR = async (session, queue) =>{
       }
   })
   .catch(function (error) {
-    console.log('$ERROR$');
+    // console.log('$ERROR$');
   });
 
   return pnrList

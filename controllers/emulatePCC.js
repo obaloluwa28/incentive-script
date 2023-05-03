@@ -26,7 +26,7 @@ const EmulatePCC = async (session, pcc) =>{
     isEmulated = result.includes('NO MESSAGE') ? true : false
   })
   .catch(function (error) {
-    console.log('Not Allowed in This City');
+    // console.log('Not Allowed in This City');
   });
 
   return isEmulated

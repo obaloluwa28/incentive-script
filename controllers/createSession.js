@@ -1,7 +1,7 @@
 let xmlparser = require('xml2json');
 let axios = require('axios');
 
-const CreateSession = async (props) =>{
+const CreateSession = async () =>{
   let result;
 
   const Password = process.env.USER_Password;
@@ -26,7 +26,7 @@ const CreateSession = async (props) =>{
     result = JSON.parse(jsonObject)?.['soap-env:Envelope']?.['soap-env:Header']?.['wsse:Security']?.['wsse:BinarySecurityToken']?.['$t']
   })
   .catch((error) => {
-    console.log('Could not create Session');
+    // console.log('Could not create Session');
   });
   
   // Return response
