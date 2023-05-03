@@ -1,0 +1,57 @@
+{
+    "soap-env:Envelope":{
+        "xmlns:soap-env":"http://schemas.xmlsoap.org/soap/envelope/",
+        "soap-env:Header":{
+            "eb:MessageHeader":{
+                "xmlns:eb":"http://www.ebxml.org/namespaces/messageHeader",
+                "eb:version":"1.0","soap-env:mustUnderstand":"1",
+                "eb:From":{
+                    "eb:PartyId":{
+                        "eb:type":"URI",
+                        "$t":"https://webservices.cert.platform.sabre.com"
+                    }
+                },
+                "eb:To":{
+                    "eb:PartyId":{
+                        "eb:type":"URI","$t":"www.sabreng.com"
+                    }
+                },
+                "eb:CPAId":"WD4H",
+                "eb:ConversationId":"api@sabreng.com",
+                "eb:Service":"SabreCommandLLSRQ",
+                "eb:Action":"SabreCommandLLSRS",
+                "eb:MessageData":{
+                    "eb:MessageId":"3192462470273670340",
+                    "eb:Timestamp":"2023-03-17T13:03:48"
+                }
+            },
+            "wsse:Security":{
+                "xmlns:wsse":"http://schemas.xmlsoap.org/ws/2002/12/secext",
+                "wsse:BinarySecurityToken":{
+                    "valueType":"String",
+                    "EncodingType":"wsse:Base64Binary",
+                    "$t":"Shared/IDL:IceSess\\/SessMgr:1\\.0.IDL/Common/!ICESMS\\/ACPCRTC!ICESMSLB\\/CRT.LB!1679056853564!885!517"
+                }
+            }
+        },
+        "soap-env:Body":{
+            "SabreCommandLLSRS":{
+                            "xmlns":"http://webservices.sabre.com/sabreXML/2003/07",
+                            "EchoToken":"String",
+                            "TimeStamp":"2023-03-17T13:03:48",
+                            "Target":"Production",
+                            "Version":"2003A.TsabreXML1.5.1",
+                            "SequenceNmbr":"1",
+                            "PrimaryLangID":"en-us",
+                            "AltLangID":"en-us",
+                            "Response":"1ELECTRONIC TICKET RECORD                          CRS CODE:0011\nINV:                  CUST:                          PNR:NXZRSN\nTKT:0711230948454     ISSUED:20FEB23   PCC:A0UC   IATA:59211110\nNAME:OGUNDIPE/OLUWOLE MR                                       \nFORM OF PAYMENT                        FCI: 0                  \n1    CASH                                                      \nCPN  A/L  FLT  CLS DATE   BRDOFF  TIME  ST F/B             STAT\n1    ET   900   L  28MAR  LOSADD  140P  OK LLXOWNG         OPEN\n                                NVB:28MAR   NVA:28MAR   BAG:2PC\n2    ET   700   L  29MAR  ADDLHR 1245A  OK LLXOWNG         OPEN\n                                NVB:29MAR   NVA:29MAR   BAG:2PC\n                                                              
+ \nFARE      USD582.00                                            \nTOTAL      NGN418937     EQUIVALENT FARE PAID         NGN268884\n                                                               \nFARE CALCULATION                                            
+   \nLOS ET X/ADD ET LON Q LOSLON75.90 506.00NUC581.90END ROE1.00   \n                                                           
+    \nTAX BREAKDOWN                                                  \nTAX      4620YQ TAX     71803YR TAX     17266NG TAX     46200QT\nTAX      9240TE TAX       924S2                                \n                                                         
+      \nENDORSEMENT                                                    \nNON-ENDO/PENALTIES APPLY"
+      
+      }
+      
+      }
+    }     
+}
