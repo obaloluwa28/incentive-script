@@ -3,7 +3,7 @@ const dotenv = require("dotenv");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
 const router = require("./routes/app");
-const db = require("./config/Database.js");
+// const db = require("./config/Database.js");
 
 
 dotenv.config();

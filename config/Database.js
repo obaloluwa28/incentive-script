@@ -1,4 +1,7 @@
 const { Sequelize } = require('sequelize');
+if (process.env.NODE_ENV !== 'production') {
+  require('dotenv').config();
+}
  
 // const db = new Sequelize('bookandwin', 'root', '', {
 //     host: "127.0.0.1",
@@ -14,6 +17,16 @@ const db = new Sequelize(
      dialect: 'mysql'
    }
 );
+
+// const db = new Sequelize(
+//   'beqzc9livry8bgvag6cg',
+//   'udbw2v8qsvc6zebj',
+//   'IWybvhG7g6L5T1UbN4Y4',
+//    {
+//      host: 'beqzc9livry8bgvag6cg-mysql.services.clever-cloud.com',
+//      dialect: 'mysql'
+//    }
+// );
 
   //test db 
   db.authenticate().then(() => {
