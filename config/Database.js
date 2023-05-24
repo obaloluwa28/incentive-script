@@ -1,4 +1,7 @@
+// import Sequelize from 'sequelize';
 const { Sequelize } = require('sequelize');
+const { mysql2 } = require('mysql2');
+
 if (process.env.NODE_ENV !== 'production') {
   require('dotenv').config();
 }
@@ -14,7 +17,8 @@ const db = new Sequelize(
   process.env.PASSWORD,
    {
      host: process.env.HOST_NAME,
-     dialect: 'mysql'
+     dialect: 'mysql',
+     dialectModule: mysql2
    }
 );
 
