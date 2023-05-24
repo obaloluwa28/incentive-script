@@ -54,8 +54,8 @@ router.post("/sessioncreate", async (req, res) => {
     if(!sessionStatus || dateDifference >= 2){
         // Create Sabre Session  
         session = await createsession.CreateSession()
-        let resObj = await FetchToken.UpdateRecord(EPR, session)
-        console.log(resObj)
+        await FetchToken.UpdateRecord(EPR, session)
+        // console.log(resObj)
         // console.log('New Token')
     }else{
         //Token is still valid, so fetch it
@@ -81,7 +81,7 @@ router.post("/sessioncreate", async (req, res) => {
                     qjump = await queuejump.QueueJump(session, queue)
                     if(qjump === true){
                         pnrlists = await listpnr.ListallPNR(session, queue)
-                        console.log(pnrlists)
+                        // console.log(pnrlists)
                         // If the PNR Array contains at least a PNR
                         if(pnrlists.length > 0){
                             requestHandler = await requesthandler.reqHandler(session, pnrlists)
@@ -101,8 +101,8 @@ router.post("/sessioncreate", async (req, res) => {
     await ignore.Ignore(session)
     
     // Delete The Queue
-    let deleteResponse = await deleteQueue.DeleteQueue(session, queue)
-    console.log(deleteResponse)
+    await deleteQueue.DeleteQueue(session, queue)
+    // console.log(deleteResponse)
 });
  
 module.exports = router;

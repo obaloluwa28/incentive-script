@@ -11,12 +11,13 @@ module.exports.fetchRecord = async(EPR) => {
         }
       });
 
-      return responseObject = {
+      responseObject = {
           status: 200,
           message: 'successful',
           sessionrecord
-      }
-      
+      }   
+
+      return responseObject
   } catch (error) {
       // console.log(error);
   }
@@ -42,16 +43,18 @@ module.exports.UpdateRecord = async (EPR, session) => {
   })
   .then(num => {
       if (num == 1) {
-        return updatedResp = {
+        updatedResp = {
           status: 200,
           message: "User was updated successfully."
         };
       } else {
-        return updatedResp = {
+        updatedResp = {
           status: 201,
           message: "Cannot update Token. Maybe User was not found!"
         };
       }
+
+      return updatedResp
   })
   .catch(err => {
     // console.log("Error updating Token")
