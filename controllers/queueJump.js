@@ -27,7 +27,7 @@ const QueueJump = async (session, queue) =>{
     isJumped = result.includes('ON Q') ? true : false
   })
   .catch(function (error) {
-    console.log(error);
+    // console.log(error);
   });
 
   return isJumped
