@@ -11,7 +11,7 @@ const DeleteQueue = async (session, queue) =>{
   let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: process.env.API_URL,
+    url: process.env.PROD_API_URL,
     headers: { 
       'Content-Type': 'text/xml'
     },
@@ -22,9 +22,11 @@ const DeleteQueue = async (session, queue) =>{
     const jsonObject = (xmlparser.toJson(response.data)); 
     const result = JSON.parse(jsonObject)?.["soap-env:Envelope"]?.["soap-env:Body"]?.["SabreCommandLLSRS"]?.["Response"]
     isDeleted = result.includes('CLEARED') ? true : false
+    // console.log(`result status: ${result}`)
+    // console.log(`delete status: ${isDeleted}`)
   })
   .catch(function (error) {
-    // console.log('Not Allowed in This City');
+    console.log('Not Allowed in This City');
   });
 
   return isDeleted

@@ -14,7 +14,7 @@ const ViewETR = async (session, notrav) =>{
   var config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: process.env.API_URL,
+    url: process.env.PROD_API_URL,
     headers: { 
       'Content-Type': 'text/xml'
     },
@@ -83,37 +83,22 @@ const ViewETR = async (session, notrav) =>{
 
       // Check status of a Ticket
       if(statusArr.some((newitem) => (
-        newitem.legs === 1 && newitem.status === 'OPEN'   // a ticket with 1 leg and has not been flown
+        newitem.legs >= 1 && newitem.status === 'OPEN'   // a ticket with 1 leg and has not been flown
       )) === true){
         statusPoint = 0
       } else if(statusArr.some((newitem) => (
-        newitem.legs === 2 && newitem.status === 'OPEN'   // a ticket with 1 leg and has not been flown
-      )) === true){
-        statusPoint = 0
-      } else if(statusArr.some((newitem) => (
-        newitem.legs === 3 && newitem.status === 'OPEN'   // a ticket with 1 leg and has not been flown
-      )) === true){
-        statusPoint = 0
-      } else if(statusArr.some((newitem) => (
-        newitem.legs === 2 && newitem.status === 'USED'
+        newitem.legs >= 1 && newitem.status === 'USED'
       )) === true){
         statusPoint = 1
-      } else if(statusArr.some((newitem) => (
-        newitem.legs === 2 && newitem.status === 'USED'
-      )) === true){
-        statusPoint = 1
-      }else if(statusArr.some((newitem) => (
-        newitem.legs === 2 && newitem.status === 'USED'
-      )) === true){
-        statusPoint = 1
-      } else if(statusArr.some((newitem) => (
-        (newitem.legs >= 1 && newitem.status >= 'VOID') || (newitem.legs >= 1 && newitem.status >= 'EXCHANGE') || (newitem.legs >= 1 && newitem.status >= 'REFUND')
+      }  else if(statusArr.some((newitem) => (
+        (newitem.legs >= 1 && newitem.status === 'VOID') || (newitem.legs >= 1 && newitem.status === 'EXCHANGE') || (newitem.legs >= 1 && newitem.status === 'REFUND')
       )) === true){
         statusPoint = 2
       }
   
       const pnr = newresarray.filter(word => word.includes('PNR'));
       let [passpnr, passtkt] = pnr[0].split('\n');
+      console.log(`dembe: ${passtkt}`)
       passpnr =((passpnr).split(':'))[1]
       passtkt =((passtkt).split(':'))[1]
   

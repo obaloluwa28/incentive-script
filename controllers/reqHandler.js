@@ -21,12 +21,14 @@ const reqHandler = async (session, pnrlists) =>{
         ticketCount: nosOfTravellers
       }
 
+      console.log(pnrObj)
+
       // Booking had been ticketed
       if(pnrObj.ticketCount > 0){
         // View  Run ETR - (Electronic Ticket Record Query) 
         for(let notrav = 2; notrav < nosOfTravellers+2; notrav++){
           let etrResponse = await viewetr.ViewETR(session, notrav)
-          // console.log(etrResponse)
+          console.log(etrResponse)
           if(etrResponse !== 'INVALID'){
             electronicTickRec.push(etrResponse)
           } else{
@@ -34,7 +36,7 @@ const reqHandler = async (session, pnrlists) =>{
           }
         }
       }else{
-        // console.log('Not Ticketed Yet')
+        console.log('Not Ticketed Yet')
       }
     }else{
       // console.log('Could not retrive PNR')

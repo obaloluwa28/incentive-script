@@ -2,7 +2,7 @@
 let xmlparser = require('xml2json');
 let axios = require('axios');
 
-const CreateToken = async (props) =>{
+const CreateToken = async () =>{
   let result;
 
   const Password = process.env.USER_Password;
@@ -44,7 +44,7 @@ const CreateToken = async (props) =>{
   let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: process.env.API_URL,
+    url: process.env.PROD_API_URL,
     headers: { 
       'Content-Type': 'text/xml', 
       'Cookie': `${process.env.COOKIES}`

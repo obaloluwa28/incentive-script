@@ -13,7 +13,7 @@ const EmulatePCC = async (session, pcc) =>{
   let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: process.env.API_URL,
+    url: process.env.PROD_API_URL,
     headers: { 
       'Content-Type': 'text/xml'
     },
