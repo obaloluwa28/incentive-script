@@ -26,7 +26,7 @@ const DeleteQueue = async (session, queue) =>{
     // console.log(`delete status: ${isDeleted}`)
   })
   .catch(function (error) {
-    console.log('Not Allowed in This City');
+    // console.log('Not Allowed in This City');
   });
 
   return isDeleted

@@ -19,13 +19,10 @@ const Ignore = async (session) =>{
 
     axios.request(config)
     .then((response) => {
-        // console.log(JSON.stringify(response.data));
-        // console.log('Ignored');
         ignoredstatus = true
         return ignoredstatus
     })
     .catch((error) => {
-        // console.log("I ran into error");
         ignoredstatus = false
     });
 }

@@ -2,7 +2,7 @@ let xmlparser = require('xml2json');
 var axios = require('axios');
 
 
-const ViewETR = async (session, notrav) =>{
+const ViewETR = async (session, notrav, bookpcc) =>{
   let finalObj = {}
   const tokenString = session
   const TicketRecord = `WETR*${notrav}`
@@ -95,10 +95,13 @@ const ViewETR = async (session, notrav) =>{
       )) === true){
         statusPoint = 2
       }
+
+      // console.log(newresarray)
   
       const pnr = newresarray.filter(word => word.includes('PNR'));
+      // console.log(pnr)
+
       let [passpnr, passtkt] = pnr[0].split('\n');
-      console.log(`dembe: ${passtkt}`)
       passpnr =((passpnr).split(':'))[1]
       passtkt =((passtkt).split(':'))[1]
   
@@ -122,6 +125,7 @@ const ViewETR = async (session, notrav) =>{
         passpnr,
         passtkt,
         passissuepcc,
+        passbookpcc: bookpcc,
         passissued,
         passiata,
         passname,
@@ -132,6 +136,7 @@ const ViewETR = async (session, notrav) =>{
   .catch(function (error) {
     if(error){
       // console.log("Error/Unticketed")
+      // console.log(error)
     }
   });
   return finalObj

@@ -63,32 +63,30 @@ router.post("/sessioncreate", async (req, res) => {
     }
 
     for(let i = 0; i < req.body.length; i++){
-        let pcc = req.body[i].pcc
+        let bookpcc = req.body[i].pcc
         
         // Emulate PCC
-        let emulate = await emulatepcc.EmulatePCC(session, pcc)
+        let emulate = await emulatepcc.EmulatePCC(session, bookpcc)
 
-        if(emulate !== undefined){
+        if(emulate === true){
             // Picks the length of remark in the List
             for(let j = 0; j < req.body[i].remark.length; j++){
                 let remark = req.body[i].remark[j]
-                // console.log('I got here')
                 await ignore.Ignore(session)
 
                 // Search for PNR on PCC where Remark equals Remark and Booking has been Ticketed
                 if(emulate === true && ignoredState === true){
-                    // console.log('watsup')
-                    filters = await filterpcc.FilterPCC(session, pcc, remark)
-                    // console.log(filters)
+                    
+                    filters = await filterpcc.FilterPCC(session, bookpcc, remark)
+
                     if(filters === true){
                         qjump = await queuejump.QueueJump(session, queue)
-                        // console.log(`Ola: ${qjump}`)
                         if(qjump === true){
                             pnrlists = await listpnr.ListallPNR(session, queue)
                             console.log(pnrlists)
                             // If the PNR Array contains at least a PNR
                             if(pnrlists.length > 0){
-                                requestHandler = await requesthandler.reqHandler(session, pnrlists)
+                                requestHandler = await requesthandler.reqHandler(session, pnrlists, bookpcc)
                             }
                         }
                     }else{
@@ -100,7 +98,7 @@ router.post("/sessioncreate", async (req, res) => {
             }
         }
         else{
-            console.log('Cannot Emulate PCC')
+            console.log('Cannot Emulate PCC/Not Allowed in This City')
         }
             
         res.send({status: 200, message: 'request successful', response: {session, requestHandler} })
