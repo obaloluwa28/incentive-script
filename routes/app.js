@@ -46,20 +46,22 @@ router.post("/sessioncreate", async (req, res) => {
     
     // Function to check how many days away from now that the token was created 
     let dateDifference = Dateformat.DateFunction(creationDate)
-    // console.log(dateDifference)
+
+    console.log('Time in minuite', dateDifference)
     
     /**
-    * if token is empty or if time of creation of token has expired because it's more than 6 days, 
+    * if token is empty or if time of creation of token has expired because it's more than 1hr or 60min, 
     * then create a new Token and update the column 
     **/
-    if(!sessionStatus || dateDifference >= 0){
+    if(sessionStatus && dateDifference < 60){
+        //Token is still valid, so fetch it
+        console.log('oba')
+        let resObj = await FetchToken.fetchRecord(EPR)
+        session = JSON.parse(JSON.stringify(resObj.sessionrecord))[0].token
+    } else{
         // Create Sabre Session  
         session = await createsession.CreateSession()
         await FetchToken.UpdateRecord(EPR, session)
-    }else{
-        //Token is still valid, so fetch it
-        let resObj = await FetchToken.fetchRecord(EPR)
-        session = JSON.parse(JSON.stringify(resObj.sessionrecord))[0].token
     }
 
     for(let i = 0; i < req.body.length; i++){
@@ -98,7 +100,7 @@ router.post("/sessioncreate", async (req, res) => {
             }
         }
         else{
-            console.log('Cannot Emulate PCC/Not Allowed in This City')
+            console.log('Cannot Emulate PCC/Not Allowed i This City')
         }
             
         res.send({status: 200, message: 'request successful', response: {session, requestHandler} })
