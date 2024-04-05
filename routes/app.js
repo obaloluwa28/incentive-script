@@ -25,8 +25,15 @@ const sessionMiddleware = async (req, res, next) => {
       const { token, updated_at } = sessionRecord;
       const dateDifference = DateFunction(updated_at);
 
-      // NB: Check if the session is valid and not expired
-      if (token && dateDifference < 604800) {
+      console.log(
+        "How many days passed from the days: ",
+        dateDifference / 604800
+      );
+
+      console.log("How may seconds has passed: ", dateDifference);
+
+      // Session is valid for 7days i.e 604800seconds NB: Check if the session is still valid and not expired
+      if (token && dateDifference < 1800) {
         session = token;
       }
     }
