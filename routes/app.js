@@ -1,121 +1,106 @@
 const express = require("express");
-var cors = require('cors')
-
-const Token = require("../models/Sessioncheck.js");
-const createsession = require("../controllers/createSession")
-const requesthandler = require("../controllers/reqHandler")
-const listpnr = require("../controllers/listallPNR");
-const emulatepcc = require("../controllers/emulatePCC")
-const filterpcc = require("../controllers/filterPCC")
-const ignore = require("../controllers/ignore")
-const queuejump = require("../controllers/queueJump")
-const FetchToken = require("../controllers/fetchtoken.js")
-const Dateformat = require("../utils/dateFormat.js")
-const deleteQueue = require("../controllers/deleteQueue")
- 
 const router = express.Router();
-router.use(cors())
+const { createSession } = require("../controllers/createSession");
+const { reqHandler } = require("../controllers/reqHandler");
+const { listallPNR } = require("../controllers/listallPNR");
+const { emulatePCC } = require("../controllers/emulatePCC");
+const { filterPCC } = require("../controllers/filterPCC");
+const { ignore } = require("../controllers/ignore");
+const { queueJump } = require("../controllers/queueJump");
+const { deleteQueue } = require("../controllers/deleteQueue");
+const { fetchRecord, updateRecord } = require("../controllers/fetchtoken");
+const { DateFunction } = require("../utils/dateFormat");
 
-// Entry Point Into the system
-router.post("/sessioncreate", async (req, res) => {
-    let filters, qjump
-    let pnrlists = []
-    let queue = '511'           // Queue To be pushed to
-    let requestHandler
-    let ignoredState = true
-    let session
-    let sessionStatus, creationDate
+// Middleware to handle session creation or fetch from database
+const sessionMiddleware = async (req, res, next) => {
+  try {
     const EPR = process.env.USER_Username;
+    let session;
 
-    /**
-    * 1. Check if session already existed, 
-    * 2. if it exists
-    * 3. fetch it,
-    * 4. check if it has not expired, (max-6days)
-    * 5. if it has not expired, Use the TokenID for your operations
-    * 6. If it has expired, Create new session Token
-    * 7. Save it by updating the record if it already exist
-    * 8. Then use the token for your operations
-    **/ 
+    // Fetch session from the database
+    const databaseTokenResponse = await fetchRecord(EPR);
+    const { sessionRecord } = databaseTokenResponse;
 
-    // let resObj = await FetchData (EPR)
-    let resObj = await FetchToken.fetchRecord(EPR)
-    
-    sessionStatus = JSON.parse(JSON.stringify(resObj.sessionrecord))[0].token
-    creationDate = JSON.parse(JSON.stringify(resObj.sessionrecord))[0].updatedAt
-    
-    // Function to check how many days away from now that the token was created 
-    let dateDifference = Dateformat.DateFunction(creationDate)
+    if (sessionRecord) {
+      const { token, updated_at } = sessionRecord;
+      const dateDifference = DateFunction(updated_at);
 
-    console.log('Time in minuite', dateDifference)
-    
-    /**
-    * if token is empty or if time of creation of token has expired because it's more than 1hr or 60min, 
-    * then create a new Token and update the column 
-    **/
-    if(sessionStatus && dateDifference < 60){
-        //Token is still valid, so fetch it
-        console.log('oba')
-        let resObj = await FetchToken.fetchRecord(EPR)
-        session = JSON.parse(JSON.stringify(resObj.sessionrecord))[0].token
-    } else{
-        // Create Sabre Session  
-        session = await createsession.CreateSession()
-        await FetchToken.UpdateRecord(EPR, session)
+      // NB: Check if the session is valid and not expired
+      if (token && dateDifference < 604800) {
+        session = token;
+      }
     }
 
-    for(let i = 0; i < req.body.length; i++){
-        let bookpcc = req.body[i].pcc
-        
-        // Emulate PCC
-        let emulate = await emulatepcc.EmulatePCC(session, bookpcc)
+    // If session is not fetched or expired, create a new one
+    if (!session) {
+      const newSessionResponse = await createSession();
+      if (newSessionResponse.status === 200) {
+        session = newSessionResponse.createdSession;
+        await updateRecord(EPR, session); // Update session in the database
+      }
+    }
 
-        if(emulate === true){
-            // Picks the length of remark in the List
-            for(let j = 0; j < req.body[i].remark.length; j++){
-                let remark = req.body[i].remark[j]
-                await ignore.Ignore(session)
+    req.session = session;
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
 
-                // Search for PNR on PCC where Remark equals Remark and Booking has been Ticketed
-                if(emulate === true && ignoredState === true){
-                    
-                    filters = await filterpcc.FilterPCC(session, bookpcc, remark)
+// Route to handle request
+router.post("/sessioncreate", sessionMiddleware, async (req, res, next) => {
+  try {
+    const { session } = req;
+    let pnrlists = [];
+    let queue = "511";
 
-                    if(filters === true){
-                        qjump = await queuejump.QueueJump(session, queue)
-                        if(qjump === true){
-                            pnrlists = await listpnr.ListallPNR(session, queue)
-                            console.log(pnrlists)
-                            // If the PNR Array contains at least a PNR
-                            if(pnrlists.length > 0){
-                                requestHandler = await requesthandler.reqHandler(session, pnrlists, bookpcc)
-                            }
-                        }
-                    }else{
-                        // console.log('Could Not Perform Filter')
-                    }
-                } else{
-                    // console.log('Error Occured while emulating')
-                }
+    for (let i = 0; i < req.body.length; i++) {
+      let bookpcc = req.body[i].pcc;
+      let emulate = await emulatePCC(session, bookpcc);
+      console.log(emulate);
+
+      if (emulate.isEmulated) {
+        for (let j = 0; j < req.body[i].remark.length; j++) {
+          let remark = req.body[i].remark[j];
+          let ignored = await ignore(session);
+
+          if (emulate.isEmulated && ignored.isIgnored) {
+            let filters = await filterPCC(session, bookpcc, remark);
+
+            if (filters.isFiltered) {
+              let qjump = await queueJump(session, queue);
+
+              if (qjump.isJumped) {
+                let pnrListResult = await listallPNR(session, queue);
+                pnrlists = pnrListResult.pnrList;
+
+                // Handle request using reqHandler controller
+                const requestHandler = await reqHandler(
+                  session,
+                  pnrlists,
+                  bookpcc
+                );
+                res.status(200).json({
+                  status: 200,
+                  message: "Request successful",
+                  response: { session, requestHandler },
+                });
+              }
             }
+          }
         }
-        else{
-            console.log('Cannot Emulate PCC/Not Allowed i This City')
-        }
-            
-        res.send({status: 200, message: 'request successful', response: {session, requestHandler} })
+      }
     }
 
     // Ignore
-    await ignore.Ignore(session)
-    
-    // Delete The Queue
-    await deleteQueue.DeleteQueue(session, queue)
-    // console.log(deleteResponse)
+    await ignore(session);
 
-    await ignore.Ignore(session)
-
-    console.log('Done')
+    // Delete the Queue
+    await deleteQueue(session, queue);
+    console.log("Done");
+  } catch (error) {
+    next(error);
+  }
 });
- 
+
 module.exports = router;

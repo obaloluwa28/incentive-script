@@ -1,61 +1,75 @@
 const viewetr = require("../controllers/openETR");
-const retrivepnr = require("../controllers/retrivePNR")
+const retrivepnr = require("../controllers/retrivePNR");
 const counticket = require("../controllers/countTicket");
 const issuepcchandler = require("./issuePCCHandler");
 
-const reqHandler = async (session, pnrlists, bookpcc) =>{
-  let electronicTickRec = []
-  let issuepcc, issuingpcctktdata
-  
-  let pnrObj = {
-    PNR: "",
-    ticketCount: ''
-  }
+/**
+ * Handles the request to retrieve Electronic Ticket Records (ETR) and other related operations.
+ * @param {string} session - Session token for authentication.
+ * @param {Array<string>} pnrlists - List of Passenger Name Records (PNRs).
+ * @param {string} bookpcc - PCC (Passenger Control Center) associated with the booking.
+ * @returns {Promise<Array<Object>>} - Returns a promise that resolves to an array of Electronic Ticket Record (ETR) objects.
+ */
+const reqHandler = async (session, pnrlists, bookpcc) => {
+  const electronicTickRec = [];
 
-  for(let i = 0; i < pnrlists.length; i++){
-    // Retrive PNR - (Passenger Name Record) 
-    let retrivePNR = await retrivepnr.RetrivePnr(session, pnrlists[i])
+  for (let i = 0; i < pnrlists.length; i++) {
+    try {
+      // Retrieve PNR (Passenger Name Record)
+      const retrivePNR = await retrivepnr.RetrivePnr(session, pnrlists[i]);
+      if (retrivePNR.status === "$ERROR$") {
+        console.log("Could not retrieve PNR");
+        continue;
+      }
 
-    issuepcc = retrivePNR.issuePCC
-    if(issuepcc === bookpcc){
-      if(retrivePNR.status !== '$ERROR$'){
-        // Count how many Tickets are on the PNR
-        let nosOfTravellers = await counticket.CountTicket(session) 
-        pnrObj = {
+      const issuepcc = retrivePNR.issuePCC;
+
+      // Check if the PCC that issued the ticket is the same as the booking PCC
+      if (issuepcc === bookpcc) {
+        // Count how many tickets are on the PNR
+        const nosOfTravellers = await counticket.CountTicket(session);
+        const pnrObj = {
           PNR: pnrlists[i],
-          ticketCount: nosOfTravellers
-        }
-  
-        // Booking had been ticketed
-        if(pnrObj.ticketCount > 0){
-          // View  Run ETR - (Electronic Ticket Record Query) 
-          for(let notrav = 2; notrav < nosOfTravellers+2; notrav++){
-            let etrResponse = await viewetr.ViewETR(session, notrav, bookpcc)
-            // console.log(etrResponse)
-            if(etrResponse !== 'INVALID'){
-              electronicTickRec.push(etrResponse)
-            } else{
-              electronicTickRec.push(etrResponse)
+          ticketCount: nosOfTravellers.ticketCount,
+        };
+
+        console.log(pnrObj);
+
+        // If the booking has been ticketed
+        if (pnrObj.ticketCount > 0) {
+          // View Electronic Ticket Records (ETR)
+          for (
+            let notrav = 2;
+            notrav < nosOfTravellers.ticketCount + 2;
+            notrav++
+          ) {
+            const etrResponse = await viewetr.ViewETR(session, notrav, bookpcc);
+            if (etrResponse !== "INVALID") {
+              electronicTickRec.push(etrResponse);
+            } else {
+              electronicTickRec.push(etrResponse);
             }
           }
-        }else{
-          console.log('Not Ticketed Yet')
+        } else {
+          console.log("Not Ticketed Yet");
         }
-      }else{
-        console.log('Could not retrive PNR')
+      } else if (issuepcc !== undefined) {
+        console.log("PCC NOT EQUAL");
+        const issuingpcctktdata = await issuepcchandler.issuePCCHandler(
+          session,
+          pnrlists[i],
+          issuepcc
+        );
+        electronicTickRec.push(...issuingpcctktdata);
       }
-    } else if(issuepcc === undefined){
-      // console.log("NOT TICKETED YET")
-    } else{
-      console.log("PCC NOT EQUAL")
-      issuingpcctktdata = await issuepcchandler.issuePCCHandler(session, pnrlists[i], issuepcc)
-      electronicTickRec.push(...issuingpcctktdata)
+    } catch (error) {
+      console.error("Error handling request:", error.message);
     }
   }
 
-  return electronicTickRec
-}
+  return electronicTickRec;
+};
 
 module.exports = {
-  reqHandler
-}
+  reqHandler,
+};

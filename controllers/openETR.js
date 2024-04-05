@@ -1,147 +1,126 @@
-let xmlparser = require('xml2json');
-var axios = require('axios');
+const xmlparser = require("xml2json");
+const axios = require("axios");
 
+/**
+ * Retrieves Electronic Ticket Record (ETR) details from the Sabre system.
+ * @param {string} session - Session token for authentication.
+ * @param {string} notrav - Notrav number associated with the ETR.
+ * @param {string} bookpcc - PCC (Passenger Control Center) associated with the booking.
+ * @returns {Object} - Returns an object containing ETR details.
+ */
+const ViewETR = async (session, notrav, bookpcc) => {
+  try {
+    const tokenString = session;
+    const TicketRecord = `WETR*${notrav}`;
 
-const ViewETR = async (session, notrav, bookpcc) =>{
-  let finalObj = {}
-  const tokenString = session
-  const TicketRecord = `WETR*${notrav}`
-  let statusPoint = 0;
-  let tseg = 0;
+    const data = `<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+   <soapenv:Header>
+      <MessageHeader xmlns="http://www.ebxml.org/namespaces/messageHeader">
+         <From>
+            <PartyId type="urn:x12.org:IO5:01">www.sabreng.com</PartyId>
+         </From>
+         <To>
+            <PartyId type="urn:x12.org:IO5:01">https://webservices.cert.platform.sabre.com</PartyId>
+         </To>
+         <CPAId>${process.env.USER_IPCC}</CPAId>
+         <ConversationId>api@sabreng.com</ConversationId>
+         <Service type="string">SabreCommandLLSRQ</Service>
+         <Action>SabreCommandLLSRQ</Action>
+         <MessageData>
+            <Timestamp>2023-02-09T11:49:00Z</Timestamp>
+            <TimeToLive>2023-02-96T11:49:00Z</TimeToLive>
+         </MessageData>
+      </MessageHeader>
+        <wsse:Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">
+            <wsse:BinarySecurityToken valueType="String" EncodingType="wsse:Base64Binary">${tokenString}</wsse:BinarySecurityToken>
+        </wsse:Security>
+   </soapenv:Header>
+   <soapenv:Body>
+      <SabreCommandLLSRQ EchoToken="String" TimeStamp="2001-12-17T09:30:47-05:00" Target="Production" Version="2003A.TsabreXML1.5.1" SequenceNmbr="1" PrimaryLangID="en-us" AltLangID="en-us" xmlns="http://webservices.sabre.com/sabreXML/2003/07" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+         <Request Output="SCREEN" CDATA="true">
+            <HostCommand>${TicketRecord}</HostCommand>
+         </Request>
+      </SabreCommandLLSRQ>
+   </soapenv:Body>
+</soapenv:Envelope>`;
 
-  let data = `<?xml version="1.0" encoding="UTF-8"?>\r\n<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\r\n   <soapenv:Header>\r\n      <MessageHeader xmlns="http://www.ebxml.org/namespaces/messageHeader">\r\n         <From>\r\n            <PartyId type="urn:x12.org:IO5:01">www.sabreng.com</PartyId>\r\n         </From>\r\n         <To>\r\n            <PartyId type="urn:x12.org:IO5:01">https://webservices.cert.platform.sabre.com</PartyId>\r\n         </To>\r\n         <CPAId>WD4H</CPAId>\r\n         <ConversationId>api@sabreng.com</ConversationId>\r\n         <Service type="string">SabreCommandLLSRQ</Service>\r\n         <Action>SabreCommandLLSRQ</Action>\r\n         <MessageData>\r\n            <Timestamp>2023-02-09T11:49:00Z</Timestamp>\r\n            <TimeToLive>2023-02-96T11:49:00Z</TimeToLive>\r\n         </MessageData>\r\n      </MessageHeader>\r\n        <wsse:Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">\r\n            <wsse:BinarySecurityToken valueType="String" EncodingType="wsse:Base64Binary">${tokenString}</wsse:BinarySecurityToken>\r\n        </wsse:Security>\r\n   </soapenv:Header>\r\n   <soapenv:Body>\r\n      <SabreCommandLLSRQ EchoToken="String" TimeStamp="2001-12-17T09:30:47-05:00" Target="Production" Version="2003A.TsabreXML1.5.1" SequenceNmbr="1" PrimaryLangID="en-us" AltLangID="en-us" xmlns="http://webservices.sabre.com/sabreXML/2003/07" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\r\n         \r\n         <Request Output="SCREEN" CDATA="true">\r\n            <HostCommand>${TicketRecord}</HostCommand>\r\n         </Request>\r\n      </SabreCommandLLSRQ>\r\n   </soapenv:Body>\r\n</soapenv:Envelope>`;
+    const config = {
+      method: "post",
+      maxBodyLength: Infinity,
+      url: process.env.PROD_API_URL,
+      headers: {
+        "Content-Type": "text/xml",
+      },
+      data: data,
+    };
 
-  var config = {
-    method: 'post',
-    maxBodyLength: Infinity,
-    url: process.env.PROD_API_URL,
-    headers: { 
-      'Content-Type': 'text/xml'
-    },
-    data : data
-  };
+    const response = await axios(config);
 
-  function elementCount(arr, element){
-    return arr.filter((currentElement) => currentElement == element).length;
-  };
+    const jsonObject = xmlparser.toJson(response.data);
+    const result =
+      JSON.parse(jsonObject)?.["soap-env:Envelope"]?.["soap-env:Body"]?.[
+        "SabreCommandLLSRS"
+      ]?.["Response"];
 
-  await axios(config).then((response) => {
-      const jsonObject = (xmlparser.toJson(response.data));
-      
-      const result = JSON.parse(jsonObject)?.["soap-env:Envelope"]?.["soap-env:Body"]?.["SabreCommandLLSRS"]?.["Response"]
+    let resultarray = result?.split(" ");
+    let newresarray = resultarray?.filter((entry) => entry.trim() != "");
 
-      // Split or seperate result at every intersection of ' '
-      let resultarray = result.split(' ')
-  
-      // Remover every excess ' ' from the array
-      let newresarray = resultarray.filter((entry) => { 
-        return entry.trim() != ''
-      });
-  
-      // Open Flight Status
-      let openstatusCount = elementCount(newresarray, 'OPEN\n')
-      let statusObj = {
-        legs : openstatusCount,
-        status : 'OPEN'
+    let statusArr = ["OPEN", "USED", "REFUND", "EXCHANGE", "VOID"].map(
+      (status) => {
+        return {
+          legs: newresarray?.filter((item) => item.includes(status + "\n"))
+            .length,
+          status: status,
+        };
       }
+    );
 
-      // Used Flight Status
-      let usedstatusCount = elementCount(newresarray, 'USED\n')
-      let usedstatusObj = {
-        legs : usedstatusCount,
-        status : 'USED'
-      }
-  
-      // Used Flight Status
-      let rfndstatusCount = elementCount(newresarray, 'RFND\n')
-      let rfndstatusObj = {
-        legs : rfndstatusCount,
-        status : 'REFUND'
-      }
+    let tseg = statusArr?.reduce((total, current) => total + current.legs, 0);
 
-      // Used Flight Status
-      let exchstatusCount = elementCount(newresarray, 'EXCH\n')
-      let exchstatusObj = {
-        legs : exchstatusCount,
-        status : 'EXCHANGE'
-      }
-
-      // Used Flight Status
-      let voidstatusCount = elementCount(newresarray, 'VOID\n')
-      let voidstatusObj = {
-        legs : voidstatusCount,
-        status : 'VOID'
-      }
-  
-      let statusArr = [statusObj, usedstatusObj, rfndstatusObj, exchstatusObj, voidstatusObj]
-
-      // Count number of segment
-      statusArr.map((ticket) =>(
-        tseg = tseg + ticket.legs
-      ))
-
-
-      // Check status of a Ticket
-      if(statusArr.some((newitem) => (
-        newitem.legs >= 1 && newitem.status === 'OPEN'   // a ticket with 1 leg and has not been flown
-      )) === true){
-        statusPoint = 0
-      } else if(statusArr.some((newitem) => (
-        newitem.legs >= 1 && newitem.status === 'USED'
-      )) === true){
-        statusPoint = 1
-      }  else if(statusArr.some((newitem) => (
-        (newitem.legs >= 1 && newitem.status === 'VOID') || (newitem.legs >= 1 && newitem.status === 'EXCHANGE') || (newitem.legs >= 1 && newitem.status === 'REFUND')
-      )) === true){
-        statusPoint = 2
-      }
-
-      // console.log(newresarray)
-  
-      const pnr = newresarray.filter(word => word.includes('PNR'));
-      // console.log(pnr)
-
-      let [passpnr, passtkt] = pnr[0].split('\n');
-      passpnr =((passpnr).split(':'))[1]
-      passtkt =((passtkt).split(':'))[1]
-  
-      const pcc = newresarray.filter(word => word.includes('PCC'));
-      let [passissuepcc] = pcc[0].split('\n');
-      passissuepcc =((passissuepcc).split(':'))[1]
-  
-      const issued = newresarray.filter(word => word.includes('ISSUED'));
-      let [passissued] = issued[0].split('\n');
-      passissued =((passissued).split(':'))[1]
-
-  
-      const iatanum = newresarray.filter(word => word.includes('IATA'));
-      let [passiata, passname] = iatanum[0].split('\n');
-      passiata =((passiata).split(':'))[1]
-      passname =(((passname).split(':'))[1]).replace("/", " ")
-
-  
-      finalObj = {
-        fligStatus: statusArr,
-        passpnr,
-        passtkt,
-        passissuepcc,
-        passbookpcc: bookpcc,
-        passissued,
-        passiata,
-        passname,
-        tseg,
-        tkstatus: statusPoint
-      }
-  })
-  .catch(function (error) {
-    if(error){
-      // console.log("Error/Unticketed")
-      // console.log(error)
+    let statusPoint = 2;
+    if (statusArr?.some((item) => item.legs >= 1 && item.status === "OPEN")) {
+      statusPoint = 0;
+    } else if (
+      statusArr?.some((item) => item.legs >= 1 && item.status === "USED")
+    ) {
+      statusPoint = 1;
     }
-  });
-  return finalObj
-}
+
+    const pnr = newresarray?.find((word) => word.includes("PNR"));
+    const [passpnr, passtkt] = pnr
+      ?.split("\n")
+      ?.map((str) => str.split(":")[1].trim());
+
+    const pcc = newresarray?.find((word) => word.includes("PCC"));
+    const passissuepcc = pcc?.split("\n")[0].split(":")[1].trim();
+
+    const issued = newresarray?.find((word) => word.includes("ISSUED"));
+    const passissued = issued?.split("\n")[0].split(":")[1].trim();
+
+    const iatanum = newresarray?.find((word) => word.includes("IATA"));
+    const [passiata, passname] = iatanum
+      ?.split("\n")
+      ?.map((str) => str.split(":")[1].trim().replace("/", " "));
+
+    return {
+      fligStatus: statusArr,
+      passpnr,
+      passtkt,
+      passissuepcc,
+      passbookpcc: bookpcc,
+      passissued,
+      passiata,
+      passname,
+      tseg,
+      tkstatus: statusPoint,
+    };
+  } catch (error) {
+    console.error("Error viewing ETR:", error.message);
+    return {};
+  }
+};
 
 module.exports = {
-  ViewETR
-}
+  ViewETR,
+};

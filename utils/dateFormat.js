@@ -1,18 +1,16 @@
-module.exports.DateFunction = (creationDate) =>{
-    // total milliseconds in one day
+module.exports.DateFunction = (creationDate) => {
+  // Convert the specific time string to a Date object
+  const specificDateTime = new Date(creationDate);
 
-    let created_date = new Date(creationDate).getTime()
-    //Number of milli-seconds in 1 hour
-    var one_hour_ms = 1000 * 60 * 60 * 1;
-    // console.log(one_hour_ms)
+  // Get the current time
+  const currentTime = new Date();
 
-    let current_date = new Date().getTime(); 
-    // console.log(current_date)
+  // Calculate the difference in milliseconds between the current time and the specific time
+  const timeDifferenceInMillis =
+    currentTime.getTime() - specificDateTime.getTime();
 
-    let date_difference = current_date - created_date
+  // Convert milliseconds to seconds
+  const secondsPassed = Math.floor(timeDifferenceInMillis / 1000);
 
-    var res = Math.floor((date_difference / one_hour_ms)*60); 
-    // console.log('Time in minuite', Math.floor((date_difference / one_hour_ms)*60))
-
-    return res
-}
+  return secondsPassed;
+};

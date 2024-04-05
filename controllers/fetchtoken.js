@@ -1,62 +1,39 @@
-const Token = require("../models/Sessioncheck.js");
+const { Session } = require("../models/SessionModel.jsx");
 
-//Fetch Old Token
-module.exports.fetchRecord = async(EPR) => {
-  let responseObject = {}
+// Fetch Old Token
+module.exports.fetchRecord = async (EPR) => {
   try {
-      const sessionrecord = await Token.findAll({
-        attributes:['token','updatedAt'],
-        where: {
-          epr: EPR
-        }
-      });
+    // Fetch the record based on the provided EPR
+    const sessionRecord = await Session.findOne({
+      attributes: ["token", "updated_at"], // Specify the attributes you want to retrieve
+      where: { epr: EPR },
+    });
 
-      responseObject = {
-          status: 200,
-          message: 'successful',
-          sessionrecord
-      }   
-
-      return responseObject
+    return { sessionRecord }; // Return an object containing sessionRecord
   } catch (error) {
-      // console.log(error);
+    // Handle any errors that occur during the fetch process
+    console.error("Error fetching record:", error.message);
+    throw new Error("Error fetching record"); // Throw error to be caught by calling function
   }
-}
+};
 
-//Update Token
+// Update Token
+module.exports.updateRecord = async (EPR, session) => {
+  try {
+    // Update the record with the provided session token where EPR matches
+    const [numUpdatedRows] = await Session.update(
+      { token: session },
+      { where: { epr: EPR } }
+    );
 
-module.exports.UpdateRecord = async (EPR, session) => {
-  // console.log(session)
-  // console.log(EPR)
-  let updatedResp = {}
-
-  // Create a Product
-  const updatedrecord = {
-    token: session,
-    updatedAt: new Date()
-  };
-
-  // console.log(updatedrecord)
-
-  Token.update(updatedrecord, {
-    where: { epr: EPR }
-  })
-  .then(num => {
-      if (num == 1) {
-        updatedResp = {
-          status: 200,
-          message: "User was updated successfully."
-        };
-      } else {
-        updatedResp = {
-          status: 201,
-          message: "Cannot update Token. Maybe User was not found!"
-        };
-      }
-
-      return updatedResp
-  })
-  .catch(err => {
-    // console.log("Error updating Token")
-  });
-}
+    if (numUpdatedRows === 1) {
+      return true; // Return true if update is successful
+    } else {
+      throw new Error("User was not found"); // Throw error if user not found
+    }
+  } catch (err) {
+    // Handle any errors that occur during the update process
+    console.error("Error updating Token:", err.message);
+    throw new Error("Error updating Token"); // Throw error to be caught by calling function
+  }
+};

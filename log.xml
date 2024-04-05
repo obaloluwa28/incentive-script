@@ -1,0 +1,871 @@
+// Create Session
+Request:
+<Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/">
+	<Header>
+		<MessageHeader xmlns="http://www.ebxml.org/namespaces/messageHeader">
+			<From>
+				<PartyId>
+					Agency
+				</PartyId>
+			</From>
+			<To>
+				<PartyId>
+					SWS
+				</PartyId>
+			</To>
+			<ConversationId>
+				BAW-Incentive
+			</ConversationId>
+			<Action>
+				SessionCreateRQ
+			</Action>
+		</MessageHeader>
+		<Security xmlns="http://schemas.xmlsoap.org/ws/2002/12/secext">
+			<UsernameToken>
+				<Username>
+					{{EPR}}
+				</Username>
+				<Password>
+					{{password}}
+				</Password>
+				<Organization>
+					{{IPCC}}
+				</Organization>
+				<Domain>
+					{{domain}}
+				</Domain>
+			</UsernameToken>
+		</Security>
+	</Header>
+	<Body>
+		<SessionCreateRQ Version="1.0.0" xmlns="http://www.opentravel.org/OTA/2002/11" />
+	</Body>
+</Envelope>
+Response:
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns:soap-env="http://schemas.xmlsoap.org/soap/envelope/">
+	<Header>
+		<MessageHeader xmlns:eb="http://www.ebxml.org/namespaces/messageHeader" eb:version="1.0" soap-env:mustUnderstand="1">
+			<From>
+				<PartyId eb:type="URI">
+					SWS
+				</PartyId>
+			</From>
+			<To>
+				<PartyId eb:type="URI">
+					Agency
+				</PartyId>
+			</To>
+			<ConversationId>
+				BAW-Incentive
+			</ConversationId>
+			<Service eb:type="sabreXML">
+				Session
+			</Service>
+			<Action>
+				SessionCreateRS
+			</Action>
+			<MessageData>
+				<MessageId>
+					4985893554757001540
+				</MessageId>
+				<Timestamp>
+					2023-08-25T15:24:35
+				</Timestamp>
+			</MessageData>
+		</MessageHeader>
+		<Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">
+			<BinarySecurityToken valueType="String" EncodingType="wsse:Base64Binary">
+				Shared/IDL:IceSess\/SessMgr:1\.0.IDL/Common/!ICESMS\/ACPCRTD!ICESMSLB\/CRT.LB!1692977075737!5307!541
+			</BinarySecurityToken>
+		</Security>
+	</Header>
+	<Body>
+		<SessionCreateRS xmlns="http://www.opentravel.org/OTA/2002/11" version="1.0.0" status="Approved">
+			<ConversationId>
+				BAW-Incentive
+			</ConversationId>
+		</SessionCreateRS>
+	</Body>
+</Envelope>
+// Emulate PCC
+Request:
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<Header>
+		<MessageHeader xmlns="http://www.ebxml.org/namespaces/messageHeader">
+			<From>
+				<PartyId type="urn:x12.org:IO5:01">
+					www.sabreng.com
+				</PartyId>
+			</From>
+			<To>
+				<PartyId type="urn:x12.org:IO5:01">
+					https://webservices.cert.platform.sabre.com
+				</PartyId>
+			</To>
+			<CPAId>
+				{{IPCC}}
+			</CPAId>
+			<ConversationId>
+				api@sabreng.com
+			</ConversationId>
+			<Service type="string">
+				SabreCommandLLSRQ
+			</Service>
+			<Action>
+				SabreCommandLLSRQ
+			</Action>
+			<MessageData>
+				<Timestamp>
+					2023-02-09T11:49:00Z
+				</Timestamp>
+				<TimeToLive>
+					2023-02-96T11:49:00Z
+				</TimeToLive>
+			</MessageData>
+		</MessageHeader>
+		<Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">
+			<BinarySecurityToken valueType="String" EncodingType="wsse:Base64Binary">
+				{{Session}}
+			</BinarySecurityToken>
+		</Security>
+	</Header>
+	<Body>
+		<SabreCommandLLSRQ EchoToken="String" TimeStamp="2001-12-17T09:30:47-05:00" Target="Production" Version="2003A.TsabreXML1.5.1" SequenceNmbr="1" PrimaryLangID="en-us" AltLangID="en-us" xmlns="http://webservices.sabre.com/sabreXML/2003/07" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+			<Request Output="SCREEN" CDATA="false">
+				<HostCommand>
+					AAAA0UC
+				</HostCommand>
+			</Request>
+		</SabreCommandLLSRQ>
+	</Body>
+</Envelope>
+Response:
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns:soap-env="http://schemas.xmlsoap.org/soap/envelope/">
+	<Header>
+		<MessageHeader xmlns:eb="http://www.ebxml.org/namespaces/messageHeader" eb:version="1.0" soap-env:mustUnderstand="1">
+			<From>
+				<PartyId eb:type="URI">
+					https://webservices.cert.platform.sabre.com
+				</PartyId>
+			</From>
+			<To>
+				<PartyId eb:type="URI">
+					www.sabreng.com
+				</PartyId>
+			</To>
+			<CPAId>
+				WD4H
+			</CPAId>
+			<ConversationId>
+				api@sabreng.com
+			</ConversationId>
+			<Service>
+				SabreCommandLLSRQ
+			</Service>
+			<Action>
+				SabreCommandLLSRS
+			</Action>
+			<MessageData>
+				<MessageId>
+					844092556776540200
+				</MessageId>
+				<Timestamp>
+					2023-08-25T15:27:57
+				</Timestamp>
+			</MessageData>
+		</MessageHeader>
+		<Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">
+			<BinarySecurityToken valueType="String" EncodingType="wsse:Base64Binary">
+				Shared/IDL:IceSess\/SessMgr:1\.0.IDL/Common/!ICESMS\/ACPCRTD!ICESMSLB\/CRT.LB!1692977075737!5307!541
+			</BinarySecurityToken>
+		</Security>
+	</Header>
+	<Body>
+		<SabreCommandLLSRS xmlns="http://webservices.sabre.com/sabreXML/2003/07" EchoToken="String" TimeStamp="2023-08-25T15:27:57" Target="Production" Version="2003A.TsabreXML1.5.1" SequenceNmbr="1" PrimaryLangID="en-us" AltLangID="en-us">
+			<Response>
+				<![CDATA[A0UC.WD4H*AWZ.A]]>
+				<![CDATA[ NO MESSAGE..25AUG]]>
+			</Response>
+		</SabreCommandLLSRS>
+	</Body>
+</Envelope>
+// Queue Spectra
+Request:
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<Header>
+		<MessageHeader xmlns="http://www.ebxml.org/namespaces/messageHeader">
+			<From>
+				<PartyId type="urn:x12.org:IO5:01">
+					www.sabreng.com
+				</PartyId>
+			</From>
+			<To>
+				<PartyId type="urn:x12.org:IO5:01">
+					https://webservices.cert.platform.sabre.com
+				</PartyId>
+			</To>
+			<CPAId>
+				{{IPCC}}
+			</CPAId>
+			<ConversationId>
+				api@sabreng.com
+			</ConversationId>
+			<Service type="string">
+				SabreCommandLLSRQ
+			</Service>
+			<Action>
+				SabreCommandLLSRQ
+			</Action>
+			<MessageData>
+				<Timestamp>
+					2023-02-09T11:49:00Z
+				</Timestamp>
+				<TimeToLive>
+					2023-02-96T11:49:00Z
+				</TimeToLive>
+			</MessageData>
+		</MessageHeader>
+		<Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">
+			<BinarySecurityToken valueType="String" EncodingType="wsse:Base64Binary">
+				{{Session}}
+			</BinarySecurityToken>
+		</Security>
+	</Header>
+	<Body>
+		<SabreCommandLLSRQ EchoToken="String" TimeStamp="2001-12-17T09:30:47-05:00" Target="Production" Version="2003A.TsabreXML1.5.1" SequenceNmbr="1" PrimaryLangID="en-us" AltLangID="en-us" xmlns="http://webservices.sabre.com/sabreXML/2003/07" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+			<Request Output="SCREEN" CDATA="true">
+				<HostCommand>
+					QK/C1KC¥RM-INC/SNTHGY
+				</HostCommand>
+			</Request>
+		</SabreCommandLLSRQ>
+	</Body>
+</Envelope>
+Response:
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns:soap-env="http://schemas.xmlsoap.org/soap/envelope/">
+	<Header>
+		<MessageHeader xmlns:eb="http://www.ebxml.org/namespaces/messageHeader" eb:version="1.0" soap-env:mustUnderstand="1">
+			<From>
+				<PartyId eb:type="URI">
+					https://webservices.cert.platform.sabre.com
+				</PartyId>
+			</From>
+			<To>
+				<PartyId eb:type="URI">
+					www.sabreng.com
+				</PartyId>
+			</To>
+			<CPAId>
+				WD4H
+			</CPAId>
+			<ConversationId>
+				api@sabreng.com
+			</ConversationId>
+			<Service>
+				SabreCommandLLSRQ
+			</Service>
+			<Action>
+				SabreCommandLLSRS
+			</Action>
+			<MessageData>
+				<MessageId>
+					850548560192430200
+				</MessageId>
+				<Timestamp>
+					2023-08-25T15:33:39
+				</Timestamp>
+			</MessageData>
+		</MessageHeader>
+		<Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">
+			<BinarySecurityToken valueType="String" EncodingType="wsse:Base64Binary">
+				Shared/IDL:IceSess\/SessMgr:1\.0.IDL/Common/!ICESMS\/ACPCRTD!ICESMSLB\/CRT.LB!1692977075737!5307!541
+			</BinarySecurityToken>
+		</Security>
+	</Header>
+	<Body>
+		<SabreCommandLLSRS xmlns="http://webservices.sabre.com/sabreXML/2003/07" EchoToken="String" TimeStamp="2023-08-25T15:33:39" Target="Production" Version="2003A.TsabreXML1.5.1" SequenceNmbr="1" PrimaryLangID="en-us" AltLangID="en-us">
+			<Response>
+				<![CDATA[OK - STARTED]]>
+			</Response>
+		</SabreCommandLLSRS>
+	</Body>
+</Envelope>
+// Queue Jump
+Request:
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<Header>
+		<MessageHeader xmlns="http://www.ebxml.org/namespaces/messageHeader">
+			<From>
+				<PartyId type="urn:x12.org:IO5:01">
+					www.sabreng.com
+				</PartyId>
+			</From>
+			<To>
+				<PartyId type="urn:x12.org:IO5:01">
+					https://webservices.cert.platform.sabre.com
+				</PartyId>
+			</To>
+			<CPAId>
+				{{IPCC}}
+			</CPAId>
+			<ConversationId>
+				api@sabreng.com
+			</ConversationId>
+			<Service type="string">
+				SabreCommandLLSRQ
+			</Service>
+			<Action>
+				SabreCommandLLSRQ
+			</Action>
+			<MessageData>
+				<Timestamp>
+					2023-02-09T11:49:00Z
+				</Timestamp>
+				<TimeToLive>
+					2023-02-96T11:49:00Z
+				</TimeToLive>
+			</MessageData>
+		</MessageHeader>
+		<Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">
+			<BinarySecurityToken valueType="String" EncodingType="wsse:Base64Binary">
+				{{Session}}
+			</BinarySecurityToken>
+		</Security>
+	</Header>
+	<Body>
+		<SabreCommandLLSRQ EchoToken="String" TimeStamp="2001-12-17T09:30:47-05:00" Target="Production" Version="2003A.TsabreXML1.5.1" SequenceNmbr="1" PrimaryLangID="en-us" AltLangID="en-us" xmlns="http://webservices.sabre.com/sabreXML/2003/07" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+			<Request Output="SCREEN" CDATA="true">
+				<HostCommand>
+					QJ/511
+				</HostCommand>
+			</Request>
+		</SabreCommandLLSRQ>
+	</Body>
+</Envelope>
+Response:
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns:soap-env="http://schemas.xmlsoap.org/soap/envelope/">
+	<Header>
+		<MessageHeader xmlns:eb="http://www.ebxml.org/namespaces/messageHeader" eb:version="1.0" soap-env:mustUnderstand="1">
+			<From>
+				<PartyId eb:type="URI">
+					https://webservices.cert.platform.sabre.com
+				</PartyId>
+			</From>
+			<To>
+				<PartyId eb:type="URI">
+					www.sabreng.com
+				</PartyId>
+			</To>
+			<CPAId>
+				WD4H
+			</CPAId>
+			<ConversationId>
+				api@sabreng.com
+			</ConversationId>
+			<Service>
+				SabreCommandLLSRQ
+			</Service>
+			<Action>
+				SabreCommandLLSRS
+			</Action>
+			<MessageData>
+				<MessageId>
+					5048996561546371540
+				</MessageId>
+				<Timestamp>
+					2023-08-25T15:35:55
+				</Timestamp>
+			</MessageData>
+		</MessageHeader>
+		<Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">
+			<BinarySecurityToken valueType="String" EncodingType="wsse:Base64Binary">
+				Shared/IDL:IceSess\/SessMgr:1\.0.IDL/Common/!ICESMS\/ACPCRTD!ICESMSLB\/CRT.LB!1692977075737!5307!541
+			</BinarySecurityToken>
+		</Security>
+	</Header>
+	<Body>
+		<SabreCommandLLSRS xmlns="http://webservices.sabre.com/sabreXML/2003/07" EchoToken="String" TimeStamp="2023-08-25T15:35:55" Target="Production" Version="2003A.TsabreXML1.5.1" SequenceNmbr="1" PrimaryLangID="en-us" AltLangID="en-us">
+			<Response>
+				<![CDATA[NO ITEMS TO MOVE]]>
+			</Response>
+		</SabreCommandLLSRS>
+	</Body>
+</Envelope>
+// List PNRs in a Queue
+Request:
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<Header>
+		<MessageHeader xmlns="http://www.ebxml.org/namespaces/messageHeader">
+			<From>
+				<PartyId type="urn:x12.org:IO5:01">
+					www.sabreng.com
+				</PartyId>
+			</From>
+			<To>
+				<PartyId type="urn:x12.org:IO5:01">
+					https://webservices.cert.platform.sabre.com
+				</PartyId>
+			</To>
+			<CPAId>
+				{{IPCC}}
+			</CPAId>
+			<ConversationId>
+				api@sabreng.com
+			</ConversationId>
+			<Service type="string">
+				SabreCommandLLSRQ
+			</Service>
+			<Action>
+				SabreCommandLLSRQ
+			</Action>
+			<MessageData>
+				<Timestamp>
+					2023-02-09T11:49:00Z
+				</Timestamp>
+				<TimeToLive>
+					2023-02-96T11:49:00Z
+				</TimeToLive>
+			</MessageData>
+		</MessageHeader>
+		<Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">
+			<BinarySecurityToken valueType="String" EncodingType="wsse:Base64Binary">
+				{{Session}}
+			</BinarySecurityToken>
+		</Security>
+	</Header>
+	<Body>
+		<SabreCommandLLSRQ EchoToken="String" TimeStamp="2001-12-17T09:30:47-05:00" Target="Production" Version="2003A.TsabreXML1.5.1" SequenceNmbr="1" PrimaryLangID="en-us" AltLangID="en-us" xmlns="http://webservices.sabre.com/sabreXML/2003/07" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+			<!-- <Request Output="SDSXML" CDATA="true"> -->
+			<Request Output="SCREEN" CDATA="true">
+				<HostCommand>
+					Q/511/L
+				</HostCommand>
+			</Request>
+		</SabreCommandLLSRQ>
+	</Body>
+</Envelope>
+Response:
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns:soap-env="http://schemas.xmlsoap.org/soap/envelope/">
+	<Header>
+		<MessageHeader xmlns:eb="http://www.ebxml.org/namespaces/messageHeader" eb:version="1.0" soap-env:mustUnderstand="1">
+			<From>
+				<PartyId eb:type="URI">
+					https://webservices.cert.platform.sabre.com
+				</PartyId>
+			</From>
+			<To>
+				<PartyId eb:type="URI">
+					www.sabreng.com
+				</PartyId>
+			</To>
+			<CPAId>
+				WD4H
+			</CPAId>
+			<ConversationId>
+				api@sabreng.com
+			</ConversationId>
+			<Service>
+				SabreCommandLLSRQ
+			</Service>
+			<Action>
+				SabreCommandLLSRS
+			</Action>
+			<MessageData>
+				<MessageId>
+					5068423563591651540
+				</MessageId>
+				<Timestamp>
+					2023-08-25T15:39:19
+				</Timestamp>
+			</MessageData>
+		</MessageHeader>
+		<Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">
+			<BinarySecurityToken valueType="String" EncodingType="wsse:Base64Binary">
+				Shared/IDL:IceSess\/SessMgr:1\.0.IDL/Common/!ICESMS\/ACPCRTD!ICESMSLB\/CRT.LB!1692977075737!5307!541
+			</BinarySecurityToken>
+		</Security>
+	</Header>
+	<Body>
+		<SabreCommandLLSRS xmlns="http://webservices.sabre.com/sabreXML/2003/07" EchoToken="String" TimeStamp="2023-08-25T15:39:19" Target="Production" Version="2003A.TsabreXML1.5.1" SequenceNmbr="1" PrimaryLangID="en-us" AltLangID="en-us">
+			<Response>
+				<![CDATA[QUEUE LIST FOR A0UC  QUEUE 511 ON 25AUG AT 1639]]>
+				<![CDATA[                 NUM PNR LOCATOR    PLACED BY     DATE      TIME    GROUP]]>
+				<![CDATA[                 1  MOCEYV        WD4H  AWZ     25AUG23   0735      313]]>
+				<![CDATA[                 2  MQZIZQ        WD4H  AWZ     25AUG23   0735      313]]>
+				<![CDATA[                 END OF LIST]]>
+				<![CDATA[                 ]]>
+			</Response>
+		</SabreCommandLLSRS>
+	</Body>
+</Envelope>
+// Retrive PNR
+Request:
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<Header>
+		<MessageHeader xmlns="http://www.ebxml.org/namespaces/messageHeader">
+			<From>
+				<PartyId type="urn:x12.org:IO5:01">
+					www.sabreng.com
+				</PartyId>
+			</From>
+			<To>
+				<PartyId type="urn:x12.org:IO5:01">
+					https://webservices.cert.platform.sabre.com
+				</PartyId>
+			</To>
+			<CPAId>
+				{{IPCC}}
+			</CPAId>
+			<ConversationId>
+				api@sabreng.com
+			</ConversationId>
+			<Service type="string">
+				SabreCommandLLSRQ
+			</Service>
+			<Action>
+				SabreCommandLLSRQ
+			</Action>
+			<MessageData>
+				<Timestamp>
+					2023-02-09T11:49:00Z
+				</Timestamp>
+				<TimeToLive>
+					2023-02-96T11:49:00Z
+				</TimeToLive>
+			</MessageData>
+		</MessageHeader>
+		<Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">
+			<BinarySecurityToken valueType="String" EncodingType="wsse:Base64Binary">
+				{{Session}}
+			</BinarySecurityToken>
+		</Security>
+	</Header>
+	<Body>
+		<SabreCommandLLSRQ EchoToken="String" TimeStamp="2001-12-17T09:30:47-05:00" Target="Production" Version="2003A.TsabreXML1.5.1" SequenceNmbr="1" PrimaryLangID="en-us" AltLangID="en-us" xmlns="http://webservices.sabre.com/sabreXML/2003/07" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+			<Request Output="SCREEN" CDATA="true">
+				<HostCommand>
+					*MOCEYV
+				</HostCommand>
+			</Request>
+		</SabreCommandLLSRQ>
+	</Body>
+</Envelope>
+Response:
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns:soap-env="http://schemas.xmlsoap.org/soap/envelope/">
+	<Header>
+		<MessageHeader xmlns:eb="http://www.ebxml.org/namespaces/messageHeader" eb:version="1.0" soap-env:mustUnderstand="1">
+			<From>
+				<PartyId eb:type="URI">
+					https://webservices.cert.platform.sabre.com
+				</PartyId>
+			</From>
+			<To>
+				<PartyId eb:type="URI">
+					www.sabreng.com
+				</PartyId>
+			</To>
+			<CPAId>
+				WD4H
+			</CPAId>
+			<ConversationId>
+				api@sabreng.com
+			</ConversationId>
+			<Service>
+				SabreCommandLLSRQ
+			</Service>
+			<Action>
+				SabreCommandLLSRS
+			</Action>
+			<MessageData>
+				<MessageId>
+					5078232564609070710
+				</MessageId>
+				<Timestamp>
+					2023-08-25T15:41:01
+				</Timestamp>
+			</MessageData>
+		</MessageHeader>
+		<Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">
+			<BinarySecurityToken valueType="String" EncodingType="wsse:Base64Binary">
+				Shared/IDL:IceSess\/SessMgr:1\.0.IDL/Common/!ICESMS\/ACPCRTD!ICESMSLB\/CRT.LB!1692977075737!5307!541
+			</BinarySecurityToken>
+		</Security>
+	</Header>
+	<Body>
+		<SabreCommandLLSRS xmlns="http://webservices.sabre.com/sabreXML/2003/07" EchoToken="String" TimeStamp="2023-08-25T15:41:01" Target="Production" Version="2003A.TsabreXML1.5.1" SequenceNmbr="1" PrimaryLangID="en-us" AltLangID="en-us">
+			<Response>
+				<![CDATA[MOCEYV]]>
+				<![CDATA[                 1.1OBALOLUWA/OLUYEMI MR]]>
+				<![CDATA[                 1 ET1025Y 28OCT J LOSLFW*HK1  1025A 1025A /DCET*MPKAHI /E]]>
+				<![CDATA[                 OPERATED BY ASKY]]>
+				<![CDATA[                 2 ET 509Y 28OCT J LFWADD*HK1   100P  925P /DCET*MPKAHI /E]]>
+				<![CDATA[                 TKT/TIME LIMIT]]>
+				<![CDATA[                 1.T-02AUG-A0UC*AUT]]>
+				<![CDATA[                 PHONES]]>
+				<![CDATA[                 1.LOS09086745324]]>
+				<![CDATA[                 EMAIL ADDRESS]]>
+				<![CDATA[                 1.ÂODUYEMI.OBALOLUWA@GMAIL.COMÂ  ]]>
+				<![CDATA[                 INVOICED ]]>
+				<![CDATA[                 PRICE QUOTE RECORD EXISTS]]>
+				<![CDATA[                 AA FACTS]]>
+				<![CDATA[                 1.SSR OTHS 1S PLS ADTK BY 29SEP23 1240 GMT OR SEATS WILL BE X]]>
+				<![CDATA[                     LD]]>
+				<![CDATA[                 2.SSR OTHS 1S ADTK BY 17AUG23 1116LOS  PER BASICHUIT]]>
+				<![CDATA[                 REMARKS]]>
+				<![CDATA[                 1.INC/ABCDEF]]>
+				<![CDATA[                 ACCOUNTING DATA]]>
+				<![CDATA[                 1.  ETÂ1230950564/ 126780/NGN 1408666/ 211339/ONE/CA 1.1OBALO]]>
+				<![CDATA[                     LUWA OLUYEMI MR/1/F/E]]>
+				<![CDATA[                 2.  ETÂ1230950565/      0/NGN   18000/  61955/ONE/CA 1.1OBALO]]>
+				<![CDATA[                     LUWA OLUYEMI MR/1/F/E-0711230950564/1]]>
+				<![CDATA[                 RECEIVED FROM - ADEBAY]]>
+				<![CDATA[                 A0UC.A0UC*AOS 0440/02AUG23 MOCEYV H]]>
+			</Response>
+		</SabreCommandLLSRS>
+	</Body>
+</Envelope>
+// Count Ticket
+Request:
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<Header>
+		<MessageHeader xmlns="http://www.ebxml.org/namespaces/messageHeader">
+			<From>
+				<PartyId type="urn:x12.org:IO5:01">
+					www.sabreng.com
+				</PartyId>
+			</From>
+			<To>
+				<PartyId type="urn:x12.org:IO5:01">
+					https://webservices.cert.platform.sabre.com
+				</PartyId>
+			</To>
+			<CPAId>
+				{{IPCC}}
+			</CPAId>
+			<ConversationId>
+				api@sabreng.com
+			</ConversationId>
+			<Service type="string">
+				SabreCommandLLSRQ
+			</Service>
+			<Action>
+				SabreCommandLLSRQ
+			</Action>
+			<MessageData>
+				<Timestamp>
+					2023-02-09T11:49:00Z
+				</Timestamp>
+				<TimeToLive>
+					2023-02-96T11:49:00Z
+				</TimeToLive>
+			</MessageData>
+		</MessageHeader>
+		<Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">
+			<BinarySecurityToken valueType="String" EncodingType="wsse:Base64Binary">
+				{{Session}}
+			</BinarySecurityToken>
+		</Security>
+	</Header>
+	<Body>
+		<SabreCommandLLSRQ EchoToken="String" TimeStamp="2001-12-17T09:30:47-05:00" Target="Production" Version="2003A.TsabreXML1.5.1" SequenceNmbr="1" PrimaryLangID="en-us" AltLangID="en-us" xmlns="http://webservices.sabre.com/sabreXML/2003/07" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+			<Request Output="SCREEN" CDATA="false">
+				<!-- <Request Output="SDSXML" CDATA="false"> -->
+				<HostCommand>
+					*P7
+				</HostCommand>
+			</Request>
+		</SabreCommandLLSRQ>
+	</Body>
+</Envelope>
+Response:
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns:soap-env="http://schemas.xmlsoap.org/soap/envelope/">
+	<Header>
+		<MessageHeader xmlns:eb="http://www.ebxml.org/namespaces/messageHeader" eb:version="1.0" soap-env:mustUnderstand="1">
+			<From>
+				<PartyId eb:type="URI">
+					https://webservices.cert.platform.sabre.com
+				</PartyId>
+			</From>
+			<To>
+				<PartyId eb:type="URI">
+					www.sabreng.com
+				</PartyId>
+			</To>
+			<CPAId>
+				WD4H
+			</CPAId>
+			<ConversationId>
+				api@sabreng.com
+			</ConversationId>
+			<Service>
+				SabreCommandLLSRQ
+			</Service>
+			<Action>
+				SabreCommandLLSRS
+			</Action>
+			<MessageData>
+				<MessageId>
+					5115824568825840710
+				</MessageId>
+				<Timestamp>
+					2023-08-25T15:48:03
+				</Timestamp>
+			</MessageData>
+		</MessageHeader>
+		<Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">
+			<BinarySecurityToken valueType="String" EncodingType="wsse:Base64Binary">
+				Shared/IDL:IceSess\/SessMgr:1\.0.IDL/Common/!ICESMS\/ACPCRTD!ICESMSLB\/CRT.LB!1692977075737!5307!541
+			</BinarySecurityToken>
+		</Security>
+	</Header>
+	<Body>
+		<SabreCommandLLSRS xmlns="http://webservices.sabre.com/sabreXML/2003/07" EchoToken="String" TimeStamp="2023-08-25T15:48:03" Target="Production" Version="2003A.TsabreXML1.5.1" SequenceNmbr="1" PrimaryLangID="en-us" AltLangID="en-us">
+			<Response>
+				<![CDATA[TKT/TIME LIMIT]]>
+				<![CDATA[   1.T-02AUG-A0UC*AUT]]>
+				<![CDATA[   2.TE 0711230950564-AT OBALO/O A0UC*AOS 1043/02AUG*I]]>
+				<![CDATA[   3.TE 0711230950565-AT OBALO/O A0UC*AUT 1125/02AUG*I]]>
+			</Response>
+		</SabreCommandLLSRS>
+	</Body>
+</Envelope>
+// Open Electronic Ticket Record
+Request:
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<Header>
+		<MessageHeader xmlns="http://www.ebxml.org/namespaces/messageHeader">
+			<From>
+				<PartyId type="urn:x12.org:IO5:01">
+					www.sabreng.com
+				</PartyId>
+			</From>
+			<To>
+				<PartyId type="urn:x12.org:IO5:01">
+					https://webservices.cert.platform.sabre.com
+				</PartyId>
+			</To>
+			<CPAId>
+				{{IPCC}}
+			</CPAId>
+			<ConversationId>
+				api@sabreng.com
+			</ConversationId>
+			<Service type="string">
+				SabreCommandLLSRQ
+			</Service>
+			<Action>
+				SabreCommandLLSRQ
+			</Action>
+			<MessageData>
+				<Timestamp>
+					2023-02-09T11:49:00Z
+				</Timestamp>
+				<TimeToLive>
+					2023-02-96T11:49:00Z
+				</TimeToLive>
+			</MessageData>
+		</MessageHeader>
+		<Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">
+			<BinarySecurityToken valueType="String" EncodingType="wsse:Base64Binary">
+				{{Session}}
+			</BinarySecurityToken>
+		</Security>
+	</Header>
+	<Body>
+		<SabreCommandLLSRQ EchoToken="String" TimeStamp="2001-12-17T09:30:47-05:00" Target="Production" Version="2003A.TsabreXML1.5.1" SequenceNmbr="1" PrimaryLangID="en-us" AltLangID="en-us" xmlns="http://webservices.sabre.com/sabreXML/2003/07" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+			<Request Output="SCREEN" CDATA="true">
+				<!-- <Request Output="SDSXML" CDATA="true"> -->
+				<HostCommand>
+					WETR*2
+				</HostCommand>
+			</Request>
+		</SabreCommandLLSRQ>
+	</Body>
+</Envelope>
+Response:
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns:soap-env="http://schemas.xmlsoap.org/soap/envelope/">
+	<Header>
+		<MessageHeader xmlns:eb="http://www.ebxml.org/namespaces/messageHeader" eb:version="1.0" soap-env:mustUnderstand="1">
+			<From>
+				<PartyId eb:type="URI">
+					https://webservices.cert.platform.sabre.com
+				</PartyId>
+			</From>
+			<To>
+				<PartyId eb:type="URI">
+					www.sabreng.com
+				</PartyId>
+			</To>
+			<CPAId>
+				WD4H
+			</CPAId>
+			<ConversationId>
+				api@sabreng.com
+			</ConversationId>
+			<Service>
+				SabreCommandLLSRQ
+			</Service>
+			<Action>
+				SabreCommandLLSRS
+			</Action>
+			<MessageData>
+				<MessageId>
+					5121151569392290710
+				</MessageId>
+				<Timestamp>
+					2023-08-25T15:48:59
+				</Timestamp>
+			</MessageData>
+		</MessageHeader>
+		<Security xmlns:wsse="http://schemas.xmlsoap.org/ws/2002/12/secext">
+			<BinarySecurityToken valueType="String" EncodingType="wsse:Base64Binary">
+				Shared/IDL:IceSess\/SessMgr:1\.0.IDL/Common/!ICESMS\/ACPCRTD!ICESMSLB\/CRT.LB!1692977075737!5307!541
+			</BinarySecurityToken>
+		</Security>
+	</Header>
+	<Body>
+		<SabreCommandLLSRS xmlns="http://webservices.sabre.com/sabreXML/2003/07" EchoToken="String" TimeStamp="2023-08-25T15:48:59" Target="Production" Version="2003A.TsabreXML1.5.1" SequenceNmbr="1" PrimaryLangID="en-us" AltLangID="en-us">
+			<Response>
+				<![CDATA[ELECTRONIC TICKET RECORD                          CRS CODE:0011]]>
+				<![CDATA[                 INV:                  CUST:                          PNR:MOCEYV]]>
+				<![CDATA[                 TKT:0711230950564     ISSUED:02AUG23   PCC:A0UC   IATA:59211110]]>
+				<![CDATA[                 NAME:OBALOLUWA/OLUYEMI MR                                      ]]>
+				<![CDATA[                 FORM OF PAYMENT                        FCI: 0                  ]]>
+				<![CDATA[                 1    CASH                                                      ]]>
+				<![CDATA[                 CPN  A/L  FLT  CLS DATE   BRDOFF  TIME  ST F/B             STAT]]>
+				<![CDATA[                 1    ET   900   Y  20OCT  LOSADD  140P  OK YOWNG           EXCH]]>
+				<![CDATA[                                                 NVB:        NVA:20OCT   BAG:2PC]]>
+				<![CDATA[                                                                             ]]>
+				<![CDATA[                 FARE     USD1861.00                                            ]]>
+				<![CDATA[                 TOTAL     NGN1620005     EQUIVALENT FARE PAID        NGN1408666]]>
+				<![CDATA[                                                                             ]]>
+				<![CDATA[                 FARE CALCULATION                                               ]]>
+				<![CDATA[                 LOS ET ADD Q242.70 1618.00NUC1860.70END ROE1.00                ]]>
+				<![CDATA[                                                                             ]]>
+				<![CDATA[                 SETTLEMENT AUTHORIZATION: C0715W1987LGAF                       ]]>
+				<![CDATA[                                                                             ]]>
+				<![CDATA[                 TAX BREAKDOWN                                                  ]]>
+				<![CDATA[                 TAX      3785YQ TAX     43903YR TAX     72818NG TAX     75694QT]]>
+				<![CDATA[                 TAX     15139TE                                                ]]>
+				<![CDATA[                                                                             ]]>
+				<![CDATA[                 ENDORSEMENT                                                    ]]>
+				<![CDATA[                 NON-ENDO/PENALTIES APPLY                                       ]]>
+			</Response>
+		</SabreCommandLLSRS>
+	</Body>
+</Envelope>
