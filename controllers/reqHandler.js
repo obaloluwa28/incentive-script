@@ -10,7 +10,7 @@ const issuepcchandler = require("./issuePCCHandler");
  * @param {string} bookpcc - PCC (Passenger Control Center) associated with the booking.
  * @returns {Promise<Array<Object>>} - Returns a promise that resolves to an array of Electronic Ticket Record (ETR) objects.
  */
-const reqHandler = async (session, pnrlists, bookpcc) => {
+const reqHandler = async (session, pnrlists, bookpcc, remark) => {
   const electronicTickRec = [];
 
   for (let i = 0; i < pnrlists.length; i++) {
@@ -43,7 +43,12 @@ const reqHandler = async (session, pnrlists, bookpcc) => {
             notrav < nosOfTravellers.ticketCount + 2;
             notrav++
           ) {
-            const etrResponse = await viewetr.ViewETR(session, notrav, bookpcc);
+            const etrResponse = await viewetr.ViewETR(
+              session,
+              notrav,
+              bookpcc,
+              remark
+            );
             if (etrResponse !== "INVALID") {
               electronicTickRec.push(etrResponse);
             } else {

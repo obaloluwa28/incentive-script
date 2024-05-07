@@ -85,7 +85,8 @@ router.post("/sessioncreate", sessionMiddleware, async (req, res, next) => {
                 const requestHandler = await reqHandler(
                   session,
                   pnrlists,
-                  bookpcc
+                  bookpcc,
+                  remark
                 );
                 res.status(200).json({
                   status: 200,

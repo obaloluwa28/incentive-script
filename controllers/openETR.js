@@ -8,7 +8,7 @@ const axios = require("axios");
  * @param {string} bookpcc - PCC (Passenger Control Center) associated with the booking.
  * @returns {Object} - Returns an object containing ETR details.
  */
-const ViewETR = async (session, notrav, bookpcc) => {
+const ViewETR = async (session, notrav, bookpcc, remark) => {
   try {
     const tokenString = session;
     const TicketRecord = `WETR*${notrav}`;
@@ -110,6 +110,7 @@ const ViewETR = async (session, notrav, bookpcc) => {
       passissuepcc,
       passbookpcc: bookpcc,
       passissued,
+      promocode: remark?.substring(4),
       passiata,
       passname,
       tseg,
