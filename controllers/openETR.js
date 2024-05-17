@@ -79,12 +79,17 @@ const ViewETR = async (session, notrav, bookpcc, remark) => {
     let tseg = statusArr?.reduce((total, current) => total + current.legs, 0);
 
     let statusPoint = 2;
+    // if any of the legs is still OPEN make statuspoint = 0
     if (statusArr?.some((item) => item.legs >= 1 && item.status === "OPEN")) {
       statusPoint = 0;
     } else if (
+      // if any of the legs is still USED make statuspoint = 0
       statusArr?.some((item) => item.legs >= 1 && item.status === "USED")
     ) {
       statusPoint = 1;
+    } else {
+      // REFUND, EXCHANGE, and VOID
+      statusPoint = 2;
     }
 
     const pnr = newresarray?.find((word) => word.includes("PNR"));

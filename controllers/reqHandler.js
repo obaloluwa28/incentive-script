@@ -1,7 +1,7 @@
 const viewetr = require("../controllers/openETR");
 const retrivepnr = require("../controllers/retrivePNR");
 const counticket = require("../controllers/countTicket");
-const issuepcchandler = require("./issuePCCHandler");
+const { issuePCCHandler } = require("./issuePCCHandler");
 
 /**
  * Handles the request to retrieve Electronic Ticket Records (ETR) and other related operations.
@@ -18,7 +18,7 @@ const reqHandler = async (session, pnrlists, bookpcc, remark) => {
       // Retrieve PNR (Passenger Name Record)
       const retrivePNR = await retrivepnr.RetrivePnr(session, pnrlists[i]);
       if (retrivePNR.status === "$ERROR$") {
-        console.log("Could not retrieve PNR");
+        // console.log("Could not retrieve PNR");
         continue;
       }
 
@@ -33,7 +33,7 @@ const reqHandler = async (session, pnrlists, bookpcc, remark) => {
           ticketCount: nosOfTravellers.ticketCount,
         };
 
-        console.log(pnrObj);
+        console.log("Not Equal ticket count: ", pnrObj);
 
         // If the booking has been ticketed
         if (pnrObj.ticketCount > 0) {
@@ -58,12 +58,24 @@ const reqHandler = async (session, pnrlists, bookpcc, remark) => {
         } else {
           console.log("Not Ticketed Yet");
         }
-      } else if (issuepcc !== undefined) {
-        console.log("PCC NOT EQUAL");
-        const issuingpcctktdata = await issuepcchandler.issuePCCHandler(
+      } else if (issuepcc !== bookpcc) {
+        // console.log("ISSUE PCC NOT EQUAL TO BOOKING PCC");
+        const issuingpcctktdata = await issuePCCHandler(
           session,
           pnrlists[i],
-          issuepcc
+          issuepcc,
+          bookpcc,
+          remark
+        );
+
+        electronicTickRec.push(...issuingpcctktdata);
+      } else if (issuepcc !== undefined) {
+        console.log("ISSUE PCC IS UNDEFINED");
+        const issuingpcctktdata = await issuePCCHandler(
+          session,
+          pnrlists[i],
+          issuepcc,
+          remark
         );
         electronicTickRec.push(...issuingpcctktdata);
       }
