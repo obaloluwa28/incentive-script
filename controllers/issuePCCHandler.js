@@ -32,7 +32,7 @@ const issuePCCHandler = async (
         };
 
         // Booking had been ticketed
-        console.log("Equal ticket count: ", pnrObj.ticketCount);
+        console.log("Not Equal Issue & Booking: ", pnrObj.ticketCount);
         if (pnrObj.ticketCount > 0) {
           // View  Run ETR - (Electronic Ticket Record Query)
           for (

@@ -59,12 +59,14 @@ router.post("/sessioncreate", sessionMiddleware, async (req, res, next) => {
   try {
     const { session } = req;
     let pnrlists = [];
+    let requestHandler = [];
     let queue = "511";
 
     for (let i = 0; i < req.body.length; i++) {
+      console.log("index: ", i, "object: ", req.body[i]);
       let bookpcc = req.body[i].pcc;
       let emulate = await emulatePCC(session, bookpcc);
-      console.log(emulate);
+      // console.log(emulate);
 
       if (emulate.isEmulated) {
         for (let j = 0; j < req.body[i].remark.length; j++) {
@@ -82,23 +84,24 @@ router.post("/sessioncreate", sessionMiddleware, async (req, res, next) => {
                 pnrlists = pnrListResult.pnrList;
 
                 // Handle request using reqHandler controller
-                const requestHandler = await reqHandler(
+                requestHandler = await reqHandler(
                   session,
                   pnrlists,
                   bookpcc,
                   remark
                 );
-                res.status(200).json({
-                  status: 200,
-                  message: "Request successful",
-                  response: { session, requestHandler },
-                });
               }
             }
           }
         }
       }
     }
+
+    res.status(200).json({
+      status: 200,
+      message: "Request successful",
+      response: { session, requestHandler },
+    });
 
     // Ignore
     await ignore(session);

@@ -10,9 +10,9 @@ const { issuePCCHandler } = require("./issuePCCHandler");
  * @param {string} bookpcc - PCC (Passenger Control Center) associated with the booking.
  * @returns {Promise<Array<Object>>} - Returns a promise that resolves to an array of Electronic Ticket Record (ETR) objects.
  */
-const reqHandler = async (session, pnrlists, bookpcc, remark) => {
-  const electronicTickRec = [];
 
+let electronicTickRec = [];
+const reqHandler = async (session, pnrlists, bookpcc, remark) => {
   for (let i = 0; i < pnrlists.length; i++) {
     try {
       // Retrieve PNR (Passenger Name Record)
@@ -33,7 +33,7 @@ const reqHandler = async (session, pnrlists, bookpcc, remark) => {
           ticketCount: nosOfTravellers.ticketCount,
         };
 
-        console.log("Not Equal ticket count: ", pnrObj);
+        console.log("Equal Issue & Booking: ", pnrObj);
 
         // If the booking has been ticketed
         if (pnrObj.ticketCount > 0) {
