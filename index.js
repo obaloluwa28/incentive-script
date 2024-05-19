@@ -2,8 +2,10 @@ const express = require("express");
 const dotenv = require("dotenv");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
-const router = require("./routes/app");
+const router = require("./routes");
 const logger = require("./config/logger");
+const mainRoutes = require("./routes");
+
 const port = process.env.PORT || 4000;
 
 dotenv.config();
@@ -32,7 +34,7 @@ app.use(cookieParser());
 app.use(express.json());
 
 // Router middleware
-app.use(router);
+app.use("/bawscript", mainRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
