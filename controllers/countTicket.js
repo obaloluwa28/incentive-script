@@ -65,10 +65,14 @@ const CountTicket = async (session) => {
     }
 
     const arryedResult = result.split(".");
+    const agentSign = arryedResult[1].split("*")[1].split("\n")[0];
+    console.log("Agent Sign: ", agentSign);
+
     const ticketCount = arryedResult.length - 2;
     return {
       status: 200,
       ticketCount,
+      agentSign,
     };
   } catch (error) {
     console.error("Error counting tickets:", error.message);

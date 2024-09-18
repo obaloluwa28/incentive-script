@@ -15,7 +15,6 @@ const issuePCCHandler = async (
   let ignored = await ignore(session);
 
   let emulate = await emulatePCC(session, issuepcc);
-  // console.log(emulate);
 
   // if(emulate !== undefined || emulate !== false){
   if (emulate.isEmulated) {
@@ -29,10 +28,11 @@ const issuePCCHandler = async (
         pnrObj = {
           PNR: pnrlists,
           ticketCount: nosOfTravellers.ticketCount,
+          agentSign: nosOfTravellers.agentSign,
         };
 
         // Booking had been ticketed
-        console.log("Not Equal Issue & Booking: ", pnrObj.ticketCount);
+        console.log("Not Equal Issue & Booking: ", pnrObj);
         if (pnrObj.ticketCount > 0) {
           // View  Run ETR - (Electronic Ticket Record Query)
           for (
@@ -40,11 +40,15 @@ const issuePCCHandler = async (
             notrav < nosOfTravellers.ticketCount + 2;
             notrav++
           ) {
+            var agentsign = pnrObj.agentSign;
+
             let etrResponse = await viewetr.ViewETR(
               session,
               notrav,
               bookpcc,
-              remark
+              issuepcc,
+              remark,
+              agentsign
             );
             // console.log("etrResponse", etrResponse);
             if (etrResponse !== "INVALID") {

@@ -13,6 +13,15 @@ const { DateFunction } = require("../utils/dateFormat");
 const { Agents } = require("../models/Agents.jsx");
 const { Points } = require("../models/PointsModel.jsx");
 
+const parseDate = (dateString) => {
+  // Convert the "03APR24" format to a valid date string like "03 Apr 2024"
+  const day = dateString.slice(0, 2);
+  const month = dateString.slice(2, 5);
+  const year = `20${dateString.slice(5, 7)}`; // Assuming it's 2024, adjust as needed
+  const formattedDateString = `${day} ${month} ${year}`;
+  return new Date(formattedDateString);
+};
+
 // Middleware to handle session creation or fetch from database
 const sessionMiddleware = async (req, res, next) => {
   try {
@@ -32,7 +41,7 @@ const sessionMiddleware = async (req, res, next) => {
         dateDifference / 604800
       );
 
-      console.log("How may seconds has passed: ", dateDifference);
+      // console.log("How may seconds has passed: ", dateDifference);
 
       // Session is valid for 7days i.e 604800seconds NB: Check if the session is still valid and not expired
       if (token && dateDifference < 1800) {
@@ -93,7 +102,7 @@ router.post("/sessioncreate", sessionMiddleware, async (req, res, next) => {
     let queue = "511";
 
     for (let i = 0; i < req.body.length; i++) {
-      console.log("index: ", i, "object: ", req.body[i]);
+      // console.log("index: ", i, "object: ", req.body[i]);
       let bookpcc = req.body[i].pcc;
       let emulate = await emulatePCC(session, bookpcc);
       // console.log(emulate);
@@ -162,17 +171,37 @@ router.get("/fetchtraveldata", async (req, res, next) => {
 
 router.post("/storetraveldata", async (req, res) => {
   try {
-    for (const ticket of req.body) {
+    const currentDate = new Date();
+    const twoMonthsAgo = new Date(
+      currentDate.setMonth(currentDate.getMonth() - 2)
+    );
+
+    for (const ticket of req.body.requestHandler) {
       const {
         passtkt,
         passissuepcc,
         passbookpcc,
         passissued,
         promocode,
+        agentsign,
         passiata,
         tseg,
         tkstatus,
+        passpnr,
       } = ticket;
+
+      // Ensure promocode is defined
+      if (!promocode) {
+        console.log("Promo code is missing for ticket:", passtkt);
+        continue; // Skip to the next ticket
+      }
+
+      // Convert passissued to a Date object and filter out tickets older than 2 months
+      const issuedDate = parseDate(passissued);
+      if (issuedDate < twoMonthsAgo) {
+        console.log(`Skipping ticket ${passtkt} as it's older than 2 months`);
+        continue;
+      }
 
       // Fetch the region_code from the Agents model based on the promo_code
       const agent = await Agents.findOne({
@@ -198,6 +227,8 @@ router.post("/storetraveldata", async (req, res) => {
         booking_pcc: passbookpcc,
         iata_number: passiata,
         number_of_segment: tseg,
+        agentsign,
+        passpnr,
         ticket_status: tkstatus,
         region_code: region_code,
         updated_at: new Date(),

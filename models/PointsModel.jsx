@@ -35,6 +35,14 @@ const Points = db.define(
       type: DataTypes.BIGINT,
       allowNull: false,
     },
+    passpnr: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    agentsign: {
+      type: DataTypes.TEXT,
+      allowNull: false,
+    },
     booking_pcc: {
       type: DataTypes.TEXT,
       allowNull: false,

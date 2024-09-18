@@ -82,7 +82,14 @@ function evaluateStatus(fligStatus) {
   return statuspoint;
 }
 
-const ViewETR = async (session, notrav, bookpcc, remark) => {
+const ViewETR = async (
+  session,
+  notrav,
+  bookpcc,
+  issuepcc,
+  remark,
+  agentsign
+) => {
   try {
     const tokenString = session;
     const TicketRecord = `WETR*${notrav}`;
@@ -139,6 +146,9 @@ const ViewETR = async (session, notrav, bookpcc, remark) => {
 
     const resultarray = result?.split(" ");
     const newresarray = resultarray?.filter((entry) => entry.trim() !== "");
+    if (newresarray.includes("CITY")) {
+      console.log("PCC not Issue PCC: ", newresarray);
+    }
 
     const statusArr = ["OPEN", "USED", "REFUND", "EXCHANGE", "VOID"].map(
       (status) => {
@@ -154,6 +164,7 @@ const ViewETR = async (session, notrav, bookpcc, remark) => {
     const statusPoint = evaluateStatus(statusArr); // Calculate statusPoint based on the rules
 
     const pnr = newresarray?.find((word) => word.includes("PNR"));
+
     const [passpnr, passtkt] = pnr
       ?.split("\n")
       ?.map((str) => str.split(":")[1].trim());
@@ -177,6 +188,7 @@ const ViewETR = async (session, notrav, bookpcc, remark) => {
       passbookpcc: bookpcc,
       passissued,
       promocode: remark?.substring(4),
+      agentsign,
       passiata,
       passname,
       tseg,
